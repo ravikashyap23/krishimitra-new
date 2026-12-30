@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KrishiMitra AI — Vernacular & Edge Agronomic Assistant</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Devanagari/Bengali for crisp vernacular rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            amber: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom animations for voice waveform and edge scan effect */
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .animate-wave-1 { animation: wave 0.9s ease-in-out infinite; }
+    .animate-wave-2 { animation: wave 0.7s ease-in-out infinite 0.15s; }
+    .animate-wave-3 { animation: wave 0.85s ease-in-out infinite 0.3s; }
+    .animate-wave-4 { animation: wave 0.65s ease-in-out infinite 0.1s; }
+    .animate-wave-5 { animation: wave 0.95s ease-in-out infinite 0.25s; }
+
+    @keyframes scanline {
+      0% { top: 0%; opacity: 0.9; }
+      50% { top: 92%; opacity: 1; }
+      100% { top: 0%; opacity: 0.9; }
+    }
+    .scan-bar {
+      animation: scanline 1.6s ease-in-out infinite;
+    }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <style>
+  /* ===== Responsive fixes: paste just before </head> ===== */
+  body { overflow-x: hidden; }
+  body main section > div { min-width: 0; }
+  body #chat-messages p, body #schemes-grid h4 { overflow-wrap: anywhere; }
+  body #chat-input { min-width: 0; }
+ 
+  /* Tablets: show the two side cards next to each other */
+  @media (min-width: 700px) and (max-width: 1023px) {
+    body #tab-advisor > div:first-child {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start;
+    }
+    body #tab-advisor > div:first-child > div { margin: 0; }
+  }
+ 
+  /* Phones */
+  @media (max-width: 639px) {
+    /* Four equal tabs, icon above label */
+    body header nav > div { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+    body header nav .nav-tab {
+      flex-direction: column; justify-content: flex-start; gap: 2px;
+      padding: 8px 2px; white-space: normal; text-align: center;
+      font-size: 11px; line-height: 1.25;
+    }
+    body header nav .nav-tab span[class*="bg-emerald-100"] { display: none; }
+ 
+    /* Chat fits the screen */
+    body #tab-advisor > div:last-child { height: 75vh; height: 75dvh; min-height: 420px; }
+    body #chat-form { gap: 6px; padding: 8px; }
+    body #voice-recording-bar { flex-wrap: wrap; }
+ 
+    /* 16px stops iPhones zooming in on fields */
+    body input, body select { font-size: 16px; }
+    body #lang-selector { font-size: 13px; max-width: 110px; }
+    body #district-selector { max-width: 100%; width: 100%; }
+ 
+    body #scanned-leaf-visual { min-height: 0; }
+    body #tab-scanner .aspect-square { width: 100%; max-width: 320px; margin: 0 auto; }
+    body #weather-forecast-grid > div:first-child { grid-column: 1 / -1; }
+ 
+    /* Mandi table becomes one card per crop */
+    body #tab-mandi table, body #mandi-table-body { display: block; }
+    body #tab-mandi thead { display: none; }
+    body #mandi-table-body tr {
+      display: block; border: 1px solid #e2e8f0; border-radius: 12px;
+      margin-bottom: 10px; padding: 4px 0;
+    }
+    body #mandi-table-body td {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 6px 12px; text-align: right;
+    }
+    body #mandi-table-body td::before {
+      color: #64748b; font-size: 11px; font-weight: 600; text-align: left;
+    }
+    body #mandi-table-body td:nth-child(1)::before { content: "Commodity"; }
+    body #mandi-table-body td:nth-child(2)::before { content: "Modal price"; }
+    body #mandi-table-body td:nth-child(3)::before { content: "Range"; }
+    body #mandi-table-body td:nth-child(4)::before { content: "7-day trend"; }
+    body #mandi-table-body td:nth-child(5)::before { content: "MSP"; }
+ 
+    body #toast-box { left: 12px; right: 12px; bottom: 12px; }
+    body #checklist-modal, body #arch-modal { padding: 8px; }
+    body #checklist-modal > div > div:last-child { flex-wrap: wrap; gap: 8px; }
+  }
+ 
+  /* Very small phones */
+  @media (max-width: 380px) {
+    body #sample-leaf-grid, body #stage-selector-grid { grid-template-columns: 1fr; }
+    body header h1 { font-size: 16px; }
+    body #header-tagline { display: none; }
+  }
+ 
+  /* Modals always fit; header scrolls away on short landscape screens */
+  body #arch-modal > div > div:last-child,
+  body #checklist-modal > div > div:nth-child(2) { max-height: 65vh; overflow-y: auto; }
+  @media (max-height: 500px) { body > header { position: static; } }
+</style>
+ 
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Status Header -->
+  <header class="sticky top-0 z-40 bg-emerald-900 text-white shadow-md border-b border-emerald-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center text-emerald-950 shadow-inner shrink-0">
+          <i data-lucide="sprout" class="w-6 h-6 stroke-[2.4]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">KrishiMitra <span class="text-amber-400">AI</span></h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-800 text-emerald-200 border border-emerald-700">
+              v2.4 Edge-Cloud
+            </span>
+          </div>
+          <p id="header-tagline" class="text-[11px] sm:text-xs text-emerald-200 mt-0.5">Kisan ka Apna Smart Salahkar</p>
+        </div>
+      </div>
+
+      <!-- Global Controls: Language Switcher, Offline/Edge Toggle, Architecture Drawer Trigger -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Selector -->
+        <div class="relative flex items-center bg-emerald-800/90 border border-emerald-700 rounded-xl px-2.5 py-1.5">
+          <i data-lucide="languages" class="w-4 h-4 text-amber-300 mr-1.5 shrink-0"></i>
+          <select id="lang-selector" aria-label="Select Language" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer pr-1">
+            <option value="en" class="text-slate-900">English</option>
+            <option value="hi" class="text-slate-900">हिन्दी (Hindi)</option>
+            <option value="bh" class="text-slate-900">भोजपुरी (Bhojpuri)</option>
+            <option value="mr" class="text-slate-900">मराठी (Marathi)</option>
+            <option value="bn" class="text-slate-900">বাংলা (Bengali)</option>
+          </select>
+        </div>
+
+        <!-- Edge / Offline Mode Toggle -->
+        <button id="edge-toggle-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-emerald-800/90 border-emerald-600 hover:bg-emerald-700" title="Simulate Rural Low-Connectivity / On-Device Edge Mode">
+          <span id="edge-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="edge-status-text" class="hidden md:inline">Cloud + Edge Sync</span>
+          <span id="edge-status-short" class="md:hidden">Online</span>
+        </button>
+
+        <!-- Architecture Info Button -->
+        <button id="arch-modal-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 shadow-sm transition-all">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">System Spec</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Offline Mode Banner (Hidden by default) -->
+    <div id="offline-banner" class="hidden bg-amber-500 text-emerald-950 text-xs font-semibold px-4 py-1.5 text-center flex items-center justify-center gap-2">
+      <i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i>
+      <span id="offline-banner-text">Offline Field Mode Active: TFLite Vision AI & Cached Mandi/Agronomy KB running 100% on-device.</span>
+    </div>
+
+    <!-- Primary Module Navigation Tabs -->
+    <nav class="bg-white text-slate-700 border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar">
+        <button data-tab="advisor" class="nav-tab active-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap transition-colors">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          <span data-i18n="nav_advisor">Voice & Crop Advisor</span>
+        </button>
+        <button data-tab="scanner" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-emerald-700 whitespace-nowrap transition-colors">
+          <i data-lucide="scan-line" class="w-4 h-4"></i>
+          <span data-i18n="nav_scanner">Edge Leaf Scanner</span>
+          <span class="px-1.5 py-0.5 text-[10px] rounded-md bg-emerald-100 text-emerald-800 font-bold">Offline AI</span>
+        </button>
+        <button data-tab="mandi" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-emerald-700 whitespace-nowrap transition-colors">
+          <i data-lucide="cloud-sun-rain" class="w-4 h-4"></i>
+          <span data-i18n="nav_mandi">Mandi & Weather</span>
+        </button>
+        <button data-tab="schemes" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-emerald-700 whitespace-nowrap transition-colors">
+          <i data-lucide="landmark" class="w-4 h-4"></i>
+          <span data-i18n="nav_schemes">Govt Schemes</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+
+    <!-- Greeting & Quick Field Context Strip -->
+    <div class="mb-5 bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 rounded-2xl p-4 sm:p-5 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span id="season-badge">Rabi Season Advisory • Magadh / Indo-Gangetic Belt</span>
+        </div>
+        <h2 id="greeting-title" class="text-lg sm:text-2xl font-bold leading-snug">Namaste, Ramesh Ji! 👋</h2>
+        <p id="greeting-sub" class="text-xs sm:text-sm text-emerald-100 mt-0.5">Ask questions in your mother tongue, scan diseased leaves offline, or check today's mandi rates.</p>
+      </div>
+      <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 shrink-0">
+        <div class="text-right">
+          <div class="text-[11px] text-emerald-200 font-medium" data-i18n="spray_quick_label">Today's Spray Window</div>
+          <div id="hero-spray-status" class="text-sm font-bold text-amber-300 flex items-center justify-end gap-1">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i> Optimal (6 AM – 11 AM)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: VERNACULAR VOICE & CHAT ADVISOR                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-advisor" class="module-section grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left Column: Crop Context & Voice Prompts -->
+      <div class="lg:col-span-4 space-y-4">
+        <!-- Crop & Growth Stage Selector Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+            <i data-lucide="sprout" class="w-4 h-4 text-emerald-600"></i>
+            <span data-i18n="crop_stage_title">Active Crop & Growth Stage</span>
+          </h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="select_crop">Select Crop</label>
+              <select id="advisor-crop-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none">
+                <option value="wheat">Wheat (गेहूँ / गहुँम)</option>
+                <option value="paddy">Paddy / Rice (धान)</option>
+                <option value="tomato">Tomato (टमाटर)</option>
+                <option value="onion">Onion (प्याज / कांदा)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5" data-i18n="select_stage">Current Growth Stage</label>
+              <div class="grid grid-cols-2 gap-2" id="stage-selector-grid">
+                <button type="button" data-stage="sowing" class="stage-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 text-left transition-all">
+                  🌱 Sowing / Nursery
+                </button>
+                <button type="button" data-stage="vegetative" class="stage-btn active-stage px-3 py-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-left transition-all">
+                  🌿 Vegetative / Tillering
+                </button>
+                <button type="button" data-stage="flowering" class="stage-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 text-left transition-all">
+                  🌼 Flowering / Milking
+                </button>
+                <button type="button" data-stage="harvest" class="stage-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 text-left transition-all">
+                  🌾 Harvest & Storage
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preset Vernacular Voice Prompts -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="volume-2" class="w-4 h-4 text-amber-600"></i>
+              <span data-i18n="voice_presets_title">Tap to Simulate Voice Query</span>
+            </h3>
+            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">ASR Ready</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3" data-i18n="voice_presets_sub">Test regional speech-to-text & stage-aware agronomy:</p>
+          <div id="voice-preset-list" class="space-y-2">
+            <!-- Dynamically populated based on language/presets -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Vernacular Chat & Voice Recorder -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[560px]">
+        <!-- Chat Header -->
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 rounded-t-2xl">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shadow-sm">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                KrishiMitra Sahayak
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </div>
+              <div id="chat-context-indicator" class="text-[11px] text-slate-500 font-medium">
+                Context: Wheat • Vegetative Stage • RAG Agronomy Verified
+              </div>
+            </div>
+          </div>
+          <button id="clear-chat-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-200/60 transition-colors">
+            Reset Chat
+          </button>
+        </div>
+
+        <!-- Chat Messages Stream -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/40">
+          <!-- Messages rendered via JS -->
+        </div>
+
+        <!-- Simulated Voice Waveform Overlay (when recording) -->
+        <div id="voice-recording-bar" class="hidden px-4 py-3 bg-emerald-900 text-white flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
+            <span id="recording-status-label" class="text-xs sm:text-sm font-semibold">Listening in हिन्दी / Bhojpuri... Speak now</span>
+          </div>
+          <div class="flex items-center gap-1 h-6">
+            <span class="w-1 h-5 bg-amber-400 rounded-full animate-wave-1"></span>
+            <span class="w-1 h-6 bg-emerald-300 rounded-full animate-wave-2"></span>
+            <span class="w-1 h-4 bg-amber-400 rounded-full animate-wave-3"></span>
+            <span class="w-1 h-6 bg-emerald-300 rounded-full animate-wave-4"></span>
+            <span class="w-1 h-5 bg-amber-400 rounded-full animate-wave-5"></span>
+          </div>
+          <button id="stop-recording-btn" type="button" class="px-3 py-1 rounded-lg bg-amber-400 text-emerald-950 text-xs font-bold hover:bg-amber-300">
+            Send Voice
+          </button>
+        </div>
+
+        <!-- Chat Input & Mic Trigger -->
+        <form id="chat-form" class="p-3 border-t border-slate-200 bg-white rounded-b-2xl flex items-center gap-2">
+          <button id="mic-record-btn" type="button" class="p-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold shadow-sm transition-all shrink-0 flex items-center justify-center" title="Hold or Click to Speak">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
+          <input id="chat-input" type="text" placeholder="Type or speak your farming question (e.g., गेहूँ में पीलापन कैसे रोकें?)..." class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:bg-white focus:outline-none" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0">
+            <span class="hidden sm:inline" data-i18n="send_btn">Ask</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: OFFLINE LEAF DISEASE SCANNER (EDGE VISION AI)               -->
+    <!-- ===================================================================== -->
+    <section id="tab-scanner" class="module-section hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Image Uploader & One-Click Sample Leaf Cards -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="camera" class="w-5 h-5 text-emerald-600"></i>
+              <span data-i18n="scanner_title">Leaf Diagnostics Camera</span>
+            </h3>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+              <i data-lucide="cpu" class="w-3 h-3"></i> TFLite Quantized
+            </span>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <label for="leaf-upload-input" class="block border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-5 text-center cursor-pointer transition-all">
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-800" data-i18n="upload_cta">Upload or Capture Crop Leaf Photo</p>
+            <p class="text-xs text-slate-500 mt-1">Supports JPG, PNG • Runs 100% offline on phone NPU/CPU</p>
+            <input id="leaf-upload-input" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <!-- Instant Demo Sample Cards -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="sample_leaves_label">Or Test Instant Field Samples:</span>
+              <span class="text-[11px] text-emerald-700 font-semibold">1-Click Inference</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5" id="sample-leaf-grid">
+              <!-- Populated via JS with rich SVG leaf illustrations -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Edge Inference Results & Treatment Tabs -->
+      <div class="lg:col-span-7">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm h-full flex flex-col justify-between">
+          <div>
+            <!-- Telemetry Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono">MobileNetV3-Small-INT8</span>
+                <span>•</span>
+                <span id="inference-latency" class="text-emerald-700 font-bold">12MB Model • 42ms latency • Offline Ready</span>
+              </div>
+              <span id="scan-severity-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                Moderate Severity
+              </span>
+            </div>
+
+            <!-- Visual Preview + Classification Metrics -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mb-5">
+              <!-- Leaf Preview Frame with Animated Scanline -->
+              <div class="sm:col-span-5 relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-square flex items-center justify-center">
+                <div id="scanned-leaf-visual" class="w-full h-full flex items-center justify-center">
+                  <!-- SVG or Uploaded Image injected here -->
+                </div>
+                <div id="scanline-overlay" class="hidden absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] scan-bar"></div>
+                <div class="absolute bottom-2 left-2 right-2 bg-black/65 backdrop-blur-xs text-white text-[10px] px-2.5 py-1 rounded-lg flex justify-between">
+                  <span>ROI Bounding Box</span>
+                  <span class="text-emerald-300 font-mono">224x224px</span>
+                </div>
+              </div>
+
+              <!-- Diagnosis Summary -->
+              <div class="sm:col-span-7 space-y-3">
+                <div>
+                  <span id="scan-crop-tag" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tomato (Solanum lycopersicum)</span>
+                  <h3 id="scan-disease-name" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Early Blight (Alternaria solani)</h3>
+                  <p id="scan-vernacular-name" class="text-xs font-semibold text-amber-700 mt-0.5">हिन्दी: अगेती झुलसा रोग (पत्ती पर गोल भूरे धब्बे)</p>
+                </div>
+
+                <!-- Confidence Progress Bar -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-slate-600">Edge Model Confidence</span>
+                    <span id="scan-confidence-text" class="text-emerald-700">94.8%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="scan-confidence-bar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-500" style="width: 94.8%"></div>
+                  </div>
+                </div>
+
+                <p id="scan-symptom-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Concentric dark brown rings ("target-board" spots) on older lower leaves surrounded by yellow halos. Thrives in warm, humid weather.
+                </p>
+              </div>
+            </div>
+
+            <!-- Treatment Protocol Dual Tabs: Organic vs Chemical -->
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <div class="grid grid-cols-2 bg-slate-100 p-1">
+                <button type="button" id="remedy-tab-organic" class="remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-xs flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="leaf" class="w-4 h-4 text-emerald-600"></i>
+                  <span data-i18n="organic_tab">Organic & Bio Remedies</span>
+                </button>
+                <button type="button" id="remedy-tab-chemical" class="remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="flask-conical" class="w-4 h-4 text-amber-600"></i>
+                  <span data-i18n="chemical_tab">Chemical & Dosage Guide</span>
+                </button>
+              </div>
+              <div id="remedy-content-box" class="p-4 bg-white text-xs sm:text-sm text-slate-700 space-y-2.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Action: Send Diagnosis to Vernacular Voice Advisor -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">Need audio instructions in your language?</span>
+            <button id="ask-advisor-about-scan" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+              <span>Explain Treatment in Voice Advisor</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: HYPER-LOCAL MANDI & WEATHER INTELLIGENCE                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-mandi" class="module-section hidden space-y-5">
+      <!-- Top District Selector & Spray Suitability Hero -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <label for="district-selector" class="block text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="select_district">Select District / APMC Market</label>
+            <select id="district-selector" class="mt-0.5 text-base sm:text-lg font-extrabold text-slate-900 bg-transparent border-b-2 border-emerald-500 focus:outline-none cursor-pointer pr-4">
+              <option value="gaya">Gaya / Patna APMC (Bihar)</option>
+              <option value="nashik">Nashik / Lasalgaon APMC (Maharashtra)</option>
+              <option value="jaipur">Jaipur / Muhana Mandi (Rajasthan)</option>
+              <option value="agartala">Agartala / Maharajganj Bazaar (Tripura)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Prominent Spraying Suitability Card -->
+        <div id="spray-suitability-card" class="rounded-xl p-3.5 border border-emerald-200 bg-emerald-50 flex items-center gap-3.5">
+          <div id="spray-icon-wrap" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Spraying Suitability:</span>
+              <span id="spray-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">OPTIMAL</span>
+            </div>
+            <p id="spray-reason" class="text-xs text-slate-700 mt-1 font-medium">Wind 7 km/h • Humidity 54% • No rain expected for 36 hrs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Day Micro-Climate Forecast Strip -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="cloud-sun" class="w-5 h-5 text-amber-500"></i>
+            <span data-i18n="forecast_title">5-Day Hyper-Local Micro-Climate & Spray Window</span>
+          </h3>
+          <span class="text-xs text-slate-500 font-medium">IMD + Agromet Block Grid</span>
+        </div>
+        <div id="weather-forecast-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <!-- 5 day cards rendered via JS -->
+        </div>
+      </div>
+
+      <!-- District Mandi Modal Price Tracker -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="indian-rupee" class="w-5 h-5 text-emerald-600"></i>
+              <span data-i18n="mandi_prices_title">Live APMC Mandi Modal Prices (₹ / Quintal)</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Compared against Govt MSP (2025-26) & 7-day arrival trends</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+            Updated: Today, 09:30 AM IST
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Commodity</th>
+                <th class="py-3 px-3">Modal Price</th>
+                <th class="py-3 px-3">Min – Max Range</th>
+                <th class="py-3 px-3">7-Day Trend</th>
+                <th class="py-3 px-3 rounded-tr-xl">Govt MSP Benchmark</th>
+              </tr>
+            </thead>
+            <tbody id="mandi-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: GOVERNMENT SCHEME ELIGIBILITY MATCHER                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-schemes" class="module-section hidden space-y-5">
+      <!-- Farmer Profile Filter Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="user-check" class="w-5 h-5 text-emerald-600"></i>
+            <span data-i18n="scheme_filter_title">Quick Farmer Profile Matcher</span>
+          </h3>
+          <span id="matched-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+            4 Schemes Matched
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">State / UT</label>
+            <select id="scheme-state" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none">
+              <option value="Bihar">Bihar</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Tripura">Tripura</option>
+              <option value="West Bengal">West Bengal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Landholding Size (Acres)</label>
+            <select id="scheme-land" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none">
+              <option value="1.5">Marginal (&lt; 2.5 Acres) — 1.5 Ac</option>
+              <option value="4.0">Small (2.5 – 5 Acres) — 4.0 Ac</option>
+              <option value="8.0">Medium (&gt; 5 Acres) — 8.0 Ac</option>
+              <option value="0">Tenant / Sharecropper (0 Ac)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Primary Crop Category</label>
+            <select id="scheme-crop" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none">
+              <option value="cereals">Cereals (Wheat / Paddy / Maize)</option>
+              <option value="horticulture">Horticulture (Vegetables / Fruits)</option>
+              <option value="oilseeds">Pulses & Oilseeds</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Farmer Category</label>
+            <select id="scheme-category" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none">
+              <option value="owner">Landowner Farmer</option>
+              <option value="tenant">Lessee / Sharecropper (Bataidar)</option>
+              <option value="fpo">FPO / SHG Member</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matched Schemes Grid -->
+      <div id="schemes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: PLAIN-LANGUAGE SCHEME APPLICATION CHECKLIST DRAWER/MODAL     -->
+  <!-- ===================================================================== -->
+  <div id="checklist-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-emerald-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Plain-Language Application Guide</span>
+          <h3 id="modal-scheme-title" class="text-lg font-extrabold mt-0.5">PM-KISAN Samman Nidhi</h3>
+        </div>
+        <button id="close-checklist-modal" type="button" class="p-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 font-medium">
+          <strong class="block font-bold mb-0.5">Direct Benefit Summary:</strong>
+          <span id="modal-scheme-benefit">₹6,000 per year in 3 equal installments of ₹2,000 directly into Aadhaar-seeded bank account.</span>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Required Documents (Tick to Verify Readiness)</h4>
+          <div id="modal-docs-list" class="space-y-2">
+            <!-- Interactive checkboxes -->
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">3 Simple Steps to Apply</h4>
+          <ol id="modal-steps-list" class="space-y-2 text-xs sm:text-sm text-slate-700 list-decimal list-inside bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <!-- Steps -->
+          </ol>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-xs text-slate-500">Nearest CSC Center: 1.4 km away</span>
+        <button id="copy-checklist-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy Checklist for CSC</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: HYBRID EDGE-CLOUD ARCHITECTURE SPECIFICATION (DEMO DRAWER)   -->
+  <!-- ===================================================================== -->
+  <div id="arch-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">KrishiMitra AI — Hybrid Edge-Cloud Architecture</h3>
+            <p class="text-xs text-slate-400">Designed for 2G/Offline Rural Connectivity & Vernacular Accessibility</p>
+          </div>
+        </div>
+        <button id="close-arch-modal" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70">
+            <div class="font-bold text-emerald-900 flex items-center gap-1.5 mb-1">
+              <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+              1. On-Device Edge Layer (Offline-First)
+            </div>
+            <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+              <li><strong>Vision AI:</strong> Quantized MobileNetV3-Small (INT8 TFLite, 12MB) trained on PlantVillage + Indian regional crop datasets (&lt;50ms inference).</li>
+              <li><strong>Local Cache:</strong> IndexedDB / SQLite stores ICAR crop calendars, last-synced Mandi rates, and scheme checklists.</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/70">
+            <div class="font-bold text-amber-950 flex items-center gap-1.5 mb-1">
+              <i data-lucide="cloud" class="w-4 h-4 text-amber-600"></i>
+              2. Cloud Agronomic Pipeline (FastAPI)
+            </div>
+            <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+              <li><strong>Vernacular Speech:</strong> IndicWhisper / Bhashini ASR + Neural TTS for Hindi, Bhojpuri, Marathi, and Bengali.</li>
+              <li><strong>Grounded RAG:</strong> Stage-aware LLM grounded on ICAR Package of Practices, Agmarknet API, and IMD Agromet feeds.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800 overflow-x-auto">
+          [Farmer Voice/Leaf] ──▶ [Edge TFLite Vision / Local Cache] (0 KB Data)<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ (When 2G/4G available)<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼<br/>
+          [FastAPI Gateway] ──▶ [Bhashini ASR/TTS] + [ICAR Vector RAG] + [Agmarknet/IMD Sync]
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill (Replaces any alert()) -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border border-slate-700">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. MULTI-LANGUAGE DICTIONARY (EN, HI, BH, MR, BN)
+    // =========================================================================
+    const I18N = {
+      en: {
+        tagline: "Farmer's Smart Vernacular Advisor",
+        greeting: "Namaste, Ramesh Ji! 👋",
+        greeting_sub: "Ask questions in your mother tongue, scan diseased leaves offline, or check today's mandi rates.",
+        nav_advisor: "Voice & Crop Advisor",
+        nav_scanner: "Edge Leaf Scanner",
+        nav_mandi: "Mandi & Weather",
+        nav_schemes: "Govt Schemes",
+        spray_quick_label: "Today's Spray Window",
+        crop_stage_title: "Active Crop & Growth Stage",
+        select_crop: "Select Crop",
+        select_stage: "Current Growth Stage",
+        voice_presets_title: "Tap to Simulate Voice Query",
+        voice_presets_sub: "Test regional speech-to-text & stage-aware agronomy:",
+        send_btn: "Ask",
+        scanner_title: "Leaf Diagnostics Camera",
+        upload_cta: "Upload or Capture Crop Leaf Photo",
+        sample_leaves_label: "Or Test Instant Field Samples:",
+        organic_tab: "Organic & Bio Remedies",
+        chemical_tab: "Chemical & Dosage Guide",
+        select_district: "Select District / APMC Market",
+        forecast_title: "5-Day Hyper-Local Micro-Climate & Spray Window",
+        mandi_prices_title: "Live APMC Mandi Modal Prices (₹ / Quintal)",
+        scheme_filter_title: "Quick Farmer Profile Matcher",
+        welcome_bot: "Namaste Ramesh Ji! I am KrishiMitra. Select your crop stage on the left or tap the mic to ask about fertilizer, irrigation, or pest control."
+      },
+      hi: {
+        tagline: "किसान का अपना स्मार्ट सलाहकार",
+        greeting: "नमस्ते, रमेश जी! 👋",
+        greeting_sub: "अपनी भाषा में खेती के सवाल पूछें, बिना इंटरनेट पत्तियों की बीमारी जांचें, या मंडी भाव देखें।",
+        nav_advisor: "आवाज़ और फसल सलाहकार",
+        nav_scanner: "ऑफलाइन पत्ती स्कैनर",
+        nav_mandi: "मंडी भाव और मौसम",
+        nav_schemes: "सरकारी योजनाएं",
+        spray_quick_label: "आज छिड़काव का समय",
+        crop_stage_title: "फसल और विकास की अवस्था",
+        select_crop: "फसल चुनें",
+        select_stage: "वर्तमान अवस्था चुनें",
+        voice_presets_title: "बोलकर पूछने के लिए टैप करें",
+        voice_presets_sub: "क्षेत्रीय भाषा में तुरंत फसल सलाह लें:",
+        send_btn: "पूछें",
+        scanner_title: "पत्ती रोग जांच कैमरा",
+        upload_cta: "फसल की पत्ती की फोटो अपलोड करें",
+        sample_leaves_label: "या नीचे दिए सैंपल पर क्लिक करें:",
+        organic_tab: "जैविक और देसी उपचार",
+        chemical_tab: "रासायनिक दवा और मात्रा",
+        select_district: "अपना जिला / मंडी चुनें",
+        forecast_title: "5-दिन का मौसम और छिड़काव सलाह",
+        mandi_prices_title: "आज के ताज़ा मंडी भाव (₹ / क्विंटल)",
+        scheme_filter_title: "किसान प्रोफ़ाइल और योजना मिलान",
+        welcome_bot: "नमस्ते रमेश जी! मैं कृषि-मित्र हूँ। अपनी फसल की अवस्था चुनें या माइक दबाकर खाद, सिंचाई और रोग के बारे में पूछें।"
+      },
+      bh: {
+        tagline: "किसान भाई लोगन के आपन स्मार्ट सलाहकार",
+        greeting: "प्रणाम, रमेश भैया! 👋",
+        greeting_sub: "आपन भोजपुरी में खेती-बारी के सवाल पूछीं, बिना नेट के पत्ता के बीमारी जांचीं, आ मंडी के भाव जानीं।",
+        nav_advisor: "आवाज़ आ खेती सलाह",
+        nav_scanner: "पत्ता जांच (ऑफलाइन)",
+        nav_mandi: "मंडी भाव आ मौसम",
+        nav_schemes: "सरकारी योजना",
+        spray_quick_label: "आज दवाई छिड़के के समय",
+        crop_stage_title: "फसल आ ओकर अवस्था",
+        select_crop: "फसल चुनीं",
+        select_stage: "अभी फसल कवन अवस्था में बा",
+        voice_presets_title: "बोल के पूछे खातिर दबाईं",
+        voice_presets_sub: "भोजपुरी में तुरंत खेती के सलाह लीं:",
+        send_btn: "पूछीं",
+        scanner_title: "पत्ता बीमारी जांच कैमरा",
+        upload_cta: "फसल के पत्ता के फोटो डालीं",
+        sample_leaves_label: "चाहे नीचे दिहल पत्ता पर क्लिक करीं:",
+        organic_tab: "जैविक आ देसी उपाय",
+        chemical_tab: "अंग्रेजी दवाई आ मात्रा",
+        select_district: "आपन जिला / मंडी चुनीं",
+        forecast_title: "5-दिन के मौसम आ दवाई छिड़के के सलाह",
+        mandi_prices_title: "आज के मंडी भाव (₹ / क्विंटल)",
+        scheme_filter_title: "किसान विवरण आ योजना खोज",
+        welcome_bot: "प्रणाम रमेश भैया! हम कृषि-मित्र बानी। बायां तरफ फसल चुनीं या माइक दबा के खाद-पानी आ रोग के बारे में पूछीं।"
+      },
+      mr: {
+        tagline: "शेतकऱ्यांचा स्मार्ट कृषी सल्लागार",
+        greeting: "नमस्कार, रमेश राव! 👋",
+        greeting_sub: "तुमच्या भाषेत शेतीचे प्रश्न विचारा, इंटरनेटशिवाय पानांवरील रोग तपासा आणि बाजारभाव पहा.",
+        nav_advisor: "आवाज आणि पीक सल्लागार",
+        nav_scanner: "ऑफलाइन पान स्कॅनर",
+        nav_mandi: "बाजारभाव आणि हवामान",
+        nav_schemes: "सरकारी योजना",
+        spray_quick_label: "आज फवारणीची वेळ",
+        crop_stage_title: "पीक आणि वाढीची अवस्था",
+        select_crop: "पीक निवडा",
+        select_stage: "सध्याची अवस्था निवडा",
+        voice_presets_title: "बोलून विचारण्यासाठी टॅप करा",
+        voice_presets_sub: "मराठीत अचूक कृषी सल्ला मिळवा:",
+        send_btn: "विचारा",
+        scanner_title: "पान रोग तपासणी कॅमेरा",
+        upload_cta: "पिकाच्या पानाचा फोटो अपलोड करा",
+        sample_leaves_label: "किंवा खालील नमुन्यांवर क्लिक करा:",
+        organic_tab: "सेंद्रिय आणि जैविक उपाय",
+        chemical_tab: "रासायनिक औषध आणि प्रमाण",
+        select_district: "जिल्हा / बाजार समिती निवडा",
+        forecast_title: "५-दिवसांचा हवामान अंदाज आणि फवारणी सल्ला",
+        mandi_prices_title: "आजचे बाजारभाव (₹ / क्विंटल)",
+        scheme_filter_title: "शेतकरी माहिती आणि योजना जुळणी",
+        welcome_bot: "नमस्कार रमेश राव! मी कृषीमित्र आहे. डावीकडे पिकाची अवस्था निवडा किंवा माइक दाबून खत, पाणी व कीड नियंत्रणाबद्दल विचारा."
+      },
+      bn: {
+        tagline: "কৃষকের নিজের স্মার্ট পরামর্শদাতা",
+        greeting: "নমস্কার, রমেশ বাবু! 👋",
+        greeting_sub: "নিজের ভাষায় চাষের প্রশ্ন করুন, ইন্টারনেট ছাড়াই পাতার রোগ পরীক্ষা করুন এবং বাজারদর জানুন।",
+        nav_advisor: "ভয়েস ও ফসল পরামর্শ",
+        nav_scanner: "অফলাইন পাতা স্ক্যানার",
+        nav_mandi: "মান্ডি দর ও আবহাওয়া",
+        nav_schemes: "সরকারি প্রকল্প",
+        spray_quick_label: "আজ স্প্রে করার সময়",
+        crop_stage_title: "ফসল ও বৃদ্ধির পর্যায়",
+        select_crop: "ফসল নির্বাচন করুন",
+        select_stage: "বর্তমান পর্যায় নির্বাচন করুন",
+        voice_presets_title: "কথা বলে প্রশ্ন করতে ট্যাপ করুন",
+        voice_presets_sub: "বাংলায় সরাসরি কৃষি পরামর্শ নিন:",
+        send_btn: "জিজ্ঞাসা করুন",
+        scanner_title: "পাতার রোগ নির্ণয় ক্যামেরা",
+        upload_cta: "ফসলের পাতার ছবি আপলোড করুন",
+        sample_leaves_label: "অথবা নিচের নমুনায় ক্লিক করুন:",
+        organic_tab: "জৈব ও প্রাকৃতিক প্রতিকার",
+        chemical_tab: "রাসায়নিক ওষুধ ও মাত্রা",
+        select_district: "জেলা / বাজার নির্বাচন করুন",
+        forecast_title: "৫-দিনের আবহাওয়া ও স্প্রে করার পরামর্শ",
+        mandi_prices_title: "আজকের মান্ডি বাজারদর (₹ / কুইন্টাল)",
+        scheme_filter_title: "কৃষক প্রোফাইল ও প্রকল্প মিল",
+        welcome_bot: "নমস্কার রমেশ বাবু! আমি কৃষিমিত্র। বাম দিকে ফসলের পর্যায় বেছে নিন অথবা মাইকে চাপ দিয়ে সার, সেচ ও রোগ সম্পর্কে জিজ্ঞাসা করুন।"
+      }
+    };
+
+    // =========================================================================
+    // 2. DATA STORES FOR ALL 4 CORE MODULES
+    // =========================================================================
+    const VOICE_PRESETS = [
+      {
+        langTag: "हिन्दी",
+        query: "गेहूँ में कल्ले निकलते समय (CRI अवस्था) कौन सा खाद और सिंचाई दें?",
+        crop: "wheat",
+        stage: "vegetative",
+        answer: "गेहूँ की बुवाई के 21-25 दिन बाद (CRI अवस्था) पहली हल्की सिंचाई अवश्य करें। इसके साथ 45 किग्रा यूरिया प्रति एकड़ और जिंक सल्फेट (21%) 10 किग्रा प्रति एकड़ का प्रयोग करने से कल्लों की संख्या 25% तक बढ़ती है।",
+        audioDuration: "0:18"
+      },
+      {
+        langTag: "भोजपुरी",
+        query: "टमाटर के पत्ता पर गोल करिया धब्बा लागल बा, का उपाय करीं?",
+        crop: "tomato",
+        stage: "flowering",
+        answer: "रमेश भैया, ई अगेती झुलसा (Early Blight) के लक्षण बा। सबसे पहिले नीचे के खराब पत्ता तोड़ के खेत से बाहर फेंकीं। एकरा बाद नीम तेल (1500 ppm) 3 मिली प्रति लीटर पानी में मिला के छिड़काव करीं, या मैन्कोज़ेब 2 ग्राम प्रति लीटर पानी में डाल के स्प्रे करीं।",
+        audioDuration: "0:22"
+      },
+      {
+        langTag: "मराठी",
+        query: "कांदा पिकावर करपा रोग होऊ नये म्हणून कोणती फवारणी करावी?",
+        crop: "onion",
+        stage: "vegetative",
+        answer: "कांद्यावर करपा (Purple Blotch) रोखण्यासाठी लागवडीनंतर ३० दिवसांनी मॅन्कोझेब २.५ ग्रॅम किंवा ट्रायसायक्लाझोल १ ग्रॅम प्रति लिटर पाण्यात स्टिकरसह फवारावे. संध्याकाळी पाणी देणे टाळावे.",
+        audioDuration: "0:19"
+      },
+      {
+        langTag: "বাংলা",
+        query: "ধানের পাতা পোড়া রোগ (BLB) হলে কী সার ও ওষুধ দেব?",
+        crop: "paddy",
+        stage: "vegetative",
+        answer: "ব্যাকটেরিয়াল লিফ ব্লাইট দেখা দিলে আপাতত ইউরিয়া সার প্রয়োগ বন্ধ রাখুন এবং জমি থেকে অতিরিক্ত জল বের করে দিন। বিঘা প্রতি ৬-৮ কেজি পটাশ সার দিন এবং কপার হাইড্রোক্সাইড ২ গ্রাম প্রতি লিটার জলে গুলে স্প্রে করুন।",
+        audioDuration: "0:21"
+      }
+    ];
+
+    const STAGE_ADVICE_DB = {
+      wheat: {
+        sowing: "Use certified rust-resistant seeds (HD-2967 / DBW-187) at 40 kg/acre. Treat seeds with Carboxin + Thiram (2g/kg) before sowing at 4-5 cm depth.",
+        vegetative: "Critical Crown Root Initiation (CRI) irrigation at 21 days after sowing. Apply split Nitrogen (Urea 45 kg/acre) + Zinc Sulphate (10 kg/acre) for maximum tillering.",
+        flowering: "Maintain soil moisture during booting & flowering. Avoid irrigation during high winds to prevent lodging. Watch for Yellow Rust stripes on upper leaves.",
+        harvest: "Harvest when grain moisture drops below 14% and stalks turn golden yellow. Sun-dry grains for 3 days before storing in airtight super-grain bags."
+      },
+      paddy: {
+        sowing: "Prepare raised nursery beds. Soak seeds in Carbendazim solution (2g/L) for 12 hours before sprouting. Maintain thin film of water in nursery.",
+        vegetative: "Transplant 21-day-old seedlings (2-3/hill). Apply basal DAP & Potash. Keep 2-3 cm water level; drain water for 3 days at mid-tillering to aerate roots.",
+        flowering: "Panicle initiation to milking stage is highly sensitive to water stress. Keep 5 cm standing water. Monitor for Stem Borer & Brown Plant Hopper.",
+        harvest: "Drain field 10 days before harvest. Harvest when 80% panicles turn straw-colored to prevent grain shattering."
+      },
+      tomato: {
+        sowing: "Raise seedlings under 40-mesh insect-proof net to prevent Whitefly (Leaf Curl Virus vector). Use Trichoderma-enriched cocopeat.",
+        vegetative: "Stake plants at 25-30 days after transplanting. Prune lower leaves touching soil to prevent Early Blight fungal spores.",
+        flowering: "Spray Boron (1g/L) and Calcium Nitrate to prevent blossom-end rot and boost fruit setting. Irrigate evenly via drip/furrow.",
+        harvest: "Pick fruits at breaker/pink stage for distant mandi transport, or full red ripe stage for local market."
+      },
+      onion: {
+        sowing: "Treat nursery beds with Trichoderma viride to prevent damping-off. Transplant 6-7 week old healthy seedlings at 15x10 cm spacing.",
+        vegetative: "Apply Nitrogen in 2 split doses up to 45 DAT. Install blue sticky traps (8/acre) to monitor Thrips early.",
+        flowering: "Stop Nitrogen application completely at bulb initiation stage to avoid thick-neck bolting. Apply Potash for bulb size & shine.",
+        harvest: "Stop irrigation 12-15 days before harvest when 50% tops fall over. Cure bulbs in shade for 7 days to extend storage life."
+      }
+    };
+
+    const LEAF_SAMPLES = [
+      {
+        id: "tomato_blight",
+        title: "Tomato Early Blight",
+        crop: "Tomato (Solanum lycopersicum)",
+        disease: "Early Blight (Alternaria solani)",
+        vernacular: "हिन्दी: अगेती झुलसा रोग • मराठी: लवकर येणारा करपा",
+        confidence: "94.8%",
+        confNum: 94.8,
+        severity: "Moderate Severity",
+        sevClass: "bg-amber-100 text-amber-800",
+        latency: "12MB Model • 41ms latency • Offline Ready",
+        desc: "Concentric dark brown rings ('target-board' spots) on older lower leaves surrounded by yellow chlorotic halos. Spreads rapidly in humid dew.",
+        organic: [
+          "Prune and destroy infected lower leaves immediately; avoid overhead sprinkler irrigation.",
+          "Spray Neem Oil (Azadirachtin 1500 ppm) @ 3 ml/liter of water + 1 ml organic sticker in early morning.",
+          "Apply foliar spray of Bacillus subtilis bio-fungicide @ 5 g/liter at 10-day intervals."
+        ],
+        chemical: [
+          "Spray Mancozeb 75% WP @ 2.0 to 2.5 g/liter of water (400–500 g/acre in 200L water).",
+          "For severe infection, rotate with Azoxystrobin 23% SC @ 1 ml/liter of water.",
+          "Safety PHI: Maintain a 7-day pre-harvest waiting interval after chemical spray."
+        ],
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full bg-emerald-950">
+          <defs><radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/></radialGradient></defs>
+          <rect width="200" height="200" fill="url(#g1)"/>
+          <path d="M100 22 C145 45, 165 110, 100 178 C35 110, 55 45, 100 22 Z" fill="#22c55e" stroke="#86efac" stroke-width="2"/>
+          <path d="M100 28 L100 175 M100 65 L132 50 M100 95 L64 78 M100 125 L136 112" stroke="#15803d" stroke-width="2.5" fill="none"/>
+          <circle cx="76" cy="96" r="13" fill="#eab308" opacity="0.75"/>
+          <circle cx="76" cy="96" r="8" fill="#713f12"/>
+          <circle cx="76" cy="96" r="4" fill="#451a03"/>
+          <circle cx="122" cy="124" r="11" fill="#eab308" opacity="0.75"/>
+          <circle cx="122" cy="124" r="6" fill="#713f12"/>
+          <rect x="44" y="42" width="112" height="118" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5 3" rx="6"/>
+        </svg>`
+      },
+      {
+        id: "rice_blb",
+        title: "Rice Bacterial Blight",
+        crop: "Paddy / Rice (Oryza sativa)",
+        disease: "Bacterial Leaf Blight (Xanthomonas oryzae)",
+        vernacular: "বাংলা: পাতা পোড়া রোগ • हिन्दी: जीवाणु झुलसा",
+        confidence: "92.3%",
+        confNum: 92.3,
+        severity: "High Severity",
+        sevClass: "bg-rose-100 text-rose-800",
+        latency: "12MB Model • 39ms latency • Offline Ready",
+        desc: "Water-soaked yellowish-orange stripes starting from leaf tips and margins with wavy edges, drying out into straw-colored lesions.",
+        organic: [
+          "Drain standing water from the field immediately and allow soil to aerate for 4–5 days.",
+          "Stop top-dressing Urea completely; apply 6 kg/acre Muriate of Potash (MOP) to strengthen cell walls.",
+          "Spray fresh cow-dung slurry extract (20g/L filtered) or Pseudomonas fluorescens @ 10 g/liter."
+        ],
+        chemical: [
+          "Chemical antibiotics are discouraged; use Copper Hydroxide 77% WP @ 2.0 g/liter of water to check secondary spread.",
+          "Ensure spray nozzles target the upper canopy during calm morning hours.",
+          "Avoid clipping seedling tips during transplanting in next cycle."
+        ],
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full bg-slate-900">
+          <rect width="200" height="200" fill="#064e3b"/>
+          <path d="M55 185 Q75 95 135 20 Q115 110 85 185 Z" fill="#16a34a"/>
+          <path d="M105 55 Q122 38 135 20 Q125 60 112 85 Z" fill="#fde047"/>
+          <path d="M72 130 Q84 100 105 70 L95 135 Z" fill="#facc15" opacity="0.8"/>
+          <rect x="52" y="18" width="90" height="165" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3" rx="6"/>
+        </svg>`
+      },
+      {
+        id: "wheat_rust",
+        title: "Wheat Yellow Rust",
+        crop: "Wheat (Triticum aestivum)",
+        disease: "Stripe / Yellow Rust (Puccinia striiformis)",
+        vernacular: "हिन्दी: पीला रतुआ रोग • भोजपुरी: पियरका हरदा",
+        confidence: "96.1%",
+        confNum: 96.1,
+        severity: "High Severity",
+        sevClass: "bg-rose-100 text-rose-800",
+        latency: "12MB Model • 44ms latency • Offline Ready",
+        desc: "Parallel rows of bright yellow-orange powdery pustules along leaf veins. Rubbing the leaf leaves yellow powder on fingers.",
+        organic: [
+          "Avoid excessive nitrogenous fertilizer and late evening irrigation during cold, foggy January–February mornings.",
+          "Dust fine wood ash or spray Wettable Sulphur 80% WP @ 2.5 g/liter as a preventive barrier."
+        ],
+        chemical: [
+          "Immediately spray Propiconazole 25% EC @ 1.0 ml/liter of water (200 ml/acre in 200L water).",
+          "Repeat spray after 15 days only if fresh yellow pustules appear on flag leaf.",
+          "Plant resistant varieties (DBW-187, HD-3226) in next Rabi season."
+        ],
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full bg-emerald-950">
+          <rect width="200" height="200" fill="#022c22"/>
+          <path d="M40 175 C70 110, 110 65, 162 25 C135 85, 100 135, 65 182 Z" fill="#22c55e"/>
+          <line x1="85" y1="120" x2="142" y2="48" stroke="#facc15" stroke-width="3" stroke-dasharray="4 3"/>
+          <line x1="75" y1="138" x2="132" y2="66" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/>
+          <line x1="95" y1="108" x2="150" y2="38" stroke="#fde047" stroke-width="2.5" stroke-dasharray="3 3"/>
+          <rect x="42" y="24" width="122" height="156" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5 3" rx="6"/>
+        </svg>`
+      },
+      {
+        id: "healthy_leaf",
+        title: "Healthy Potato Leaf",
+        crop: "Potato (Solanum tuberosum)",
+        disease: "Healthy Foliage (No Pathogen Detected)",
+        vernacular: "हिन्दी: स्वस्थ फसल • सभी मानक सामान्य",
+        confidence: "98.4%",
+        confNum: 98.4,
+        severity: "Healthy • Optimal",
+        sevClass: "bg-emerald-100 text-emerald-800",
+        latency: "12MB Model • 37ms latency • Offline Ready",
+        desc: "Uniform deep chlorophyll green lamina, crisp venation, zero necrotic lesions or fungal spores. Continue standard stage nutrition.",
+        organic: [
+          "Continue preventive Neem oil spray (1500 ppm @ 2 ml/L) every 15 days to deter aphids & whiteflies.",
+          "Maintain earthing-up ridges to protect developing tubers from sunlight and greening."
+        ],
+        chemical: [
+          "No curative fungicide needed right now—save input costs!",
+          "During cloudy/humid spells, apply a prophylactic Mancozeb 75% WP @ 2 g/L spray against Late Blight."
+        ],
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full bg-emerald-950">
+          <rect width="200" height="200" fill="#064e3b"/>
+          <path d="M100 25 C150 50, 162 118, 100 175 C38 118, 50 50, 100 25 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+          <path d="M100 32 L100 170 M100 68 L134 52 M100 98 L64 80 M100 128 L134 114" stroke="#047857" stroke-width="2.5" fill="none"/>
+          <circle cx="148" cy="48" r="14" fill="#10b981"/>
+          <path d="M142 48 L146 52 L155 43" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      }
+    ];
+
+    const DISTRICT_DATA = {
+      gaya: {
+        name: "Gaya / Patna APMC (Bihar)",
+        sprayStatus: "OPTIMAL",
+        sprayColor: "emerald",
+        sprayReason: "Wind 7 km/h • Humidity 54% • Clear sky for next 36 hrs.",
+        forecast: [
+          { day: "Today", icon: "sun", temp: "27° / 13°C", wind: "7 km/h", rain: "0%", spray: "Optimal" },
+          { day: "Thu", icon: "sun", temp: "28° / 14°C", wind: "9 km/h", rain: "5%", spray: "Optimal" },
+          { day: "Fri", icon: "cloud-sun", temp: "26° / 14°C", wind: "14 km/h", rain: "15%", spray: "Moderate" },
+          { day: "Sat", icon: "cloud-rain", temp: "23° / 12°C", wind: "22 km/h", rain: "65%", spray: "Avoid" },
+          { day: "Sun", icon: "sun", temp: "25° / 11°C", wind: "8 km/h", rain: "5%", spray: "Optimal" }
+        ],
+        mandi: [
+          { crop: "Wheat (Dara)", modal: 2540, range: "2,480 – 2,610", trend: "+3.2%", up: true, msp: 2425 },
+          { crop: "Paddy (Common)", modal: 2350, range: "2,290 – 2,410", trend: "+1.5%", up: true, msp: 2300 },
+          { crop: "Maize (Yellow)", modal: 2260, range: "2,180 – 2,320", trend: "+4.1%", up: true, msp: 2225 },
+          { crop: "Tomato (Hybrid)", modal: 1650, range: "1,400 – 1,850", trend: "-6.4%", up: false, msp: null },
+          { crop: "Onion (Red)", modal: 2180, range: "1,950 – 2,350", trend: "+5.8%", up: true, msp: null }
+        ]
+      },
+      nashik: {
+        name: "Nashik / Lasalgaon APMC (Maharashtra)",
+        sprayStatus: "MODERATE",
+        sprayColor: "amber",
+        sprayReason: "Gusty afternoon wind 17 km/h • Spray only before 10:00 AM.",
+        forecast: [
+          { day: "Today", icon: "cloud-sun", temp: "31° / 17°C", wind: "17 km/h", rain: "10%", spray: "Moderate" },
+          { day: "Thu", icon: "sun", temp: "32° / 18°C", wind: "11 km/h", rain: "0%", spray: "Optimal" },
+          { day: "Fri", icon: "sun", temp: "33° / 18°C", wind: "10 km/h", rain: "0%", spray: "Optimal" },
+          { day: "Sat", icon: "cloud-sun", temp: "30° / 17°C", wind: "16 km/h", rain: "20%", spray: "Moderate" },
+          { day: "Sun", icon: "sun", temp: "31° / 16°C", wind: "9 km/h", rain: "5%", spray: "Optimal" }
+        ],
+        mandi: [
+          { crop: "Onion (Lasalgaon Red)", modal: 2490, range: "2,150 – 2,720", trend: "+8.4%", up: true, msp: null },
+          { crop: "Tomato (Vaishali)", modal: 1820, range: "1,550 – 2,050", trend: "+2.9%", up: true, msp: null },
+          { crop: "Wheat (Lokwan)", modal: 2780, range: "2,650 – 2,920", trend: "+1.8%", up: true, msp: 2425 },
+          { crop: "Maize", modal: 2290, range: "2,200 – 2,360", trend: "-1.1%", up: false, msp: 2225 },
+          { crop: "Paddy (Indrayani)", modal: 3150, range: "2,900 – 3,350", trend: "+2.1%", up: true, msp: 2300 }
+        ]
+      },
+      jaipur: {
+        name: "Jaipur / Muhana Mandi (Rajasthan)",
+        sprayStatus: "OPTIMAL",
+        sprayColor: "emerald",
+        sprayReason: "Dry air (Humidity 38%) • Light breeze 8 km/h • Zero rain risk.",
+        forecast: [
+          { day: "Today", icon: "sun", temp: "26° / 11°C", wind: "8 km/h", rain: "0%", spray: "Optimal" },
+          { day: "Thu", icon: "sun", temp: "27° / 12°C", wind: "7 km/h", rain: "0%", spray: "Optimal" },
+          { day: "Fri", icon: "sun", temp: "28° / 13°C", wind: "10 km/h", rain: "0%", spray: "Optimal" },
+          { day: "Sat", icon: "cloud-sun", temp: "25° / 12°C", wind: "15 km/h", rain: "10%", spray: "Moderate" },
+          { day: "Sun", icon: "sun", temp: "26° / 11°C", wind: "9 km/h", rain: "0%", spray: "Optimal" }
+        ],
+        mandi: [
+          { crop: "Wheat (Sharbati/Dara)", modal: 2610, range: "2,510 – 2,740", trend: "+2.7%", up: true, msp: 2425 },
+          { crop: "Onion", modal: 2050, range: "1,800 – 2,240", trend: "-2.3%", up: false, msp: null },
+          { crop: "Tomato", modal: 1580, range: "1,350 – 1,750", trend: "+1.9%", up: true, msp: null },
+          { crop: "Maize", modal: 2240, range: "2,150 – 2,310", trend: "+0.9%", up: true, msp: 2225 },
+          { crop: "Paddy (Basmati)", modal: 3680, range: "3,400 – 3,920", trend: "+4.5%", up: true, msp: 2300 }
+        ]
+      },
+      agartala: {
+        name: "Agartala / Maharajganj Bazaar (Tripura)",
+        sprayStatus: "AVOID",
+        sprayColor: "rose",
+        sprayReason: "High humidity (84%) & scattered rain showers forecast within 4 hrs.",
+        forecast: [
+          { day: "Today", icon: "cloud-rain", temp: "25° / 16°C", wind: "19 km/h", rain: "75%", spray: "Avoid" },
+          { day: "Thu", icon: "cloud-sun", temp: "27° / 16°C", wind: "12 km/h", rain: "25%", spray: "Moderate" },
+          { day: "Fri", icon: "sun", temp: "28° / 15°C", wind: "7 km/h", rain: "5%", spray: "Optimal" },
+          { day: "Sat", icon: "sun", temp: "28° / 16°C", wind: "8 km/h", rain: "10%", spray: "Optimal" },
+          { day: "Sun", icon: "cloud-sun", temp: "27° / 16°C", wind: "11 km/h", rain: "20%", spray: "Moderate" }
+        ],
+        mandi: [
+          { crop: "Paddy (Swarna/Common)", modal: 2380, range: "2,310 – 2,450", trend: "+2.4%", up: true, msp: 2300 },
+          { crop: "Tomato (Local)", modal: 2150, range: "1,900 – 2,350", trend: "+6.1%", up: true, msp: null },
+          { crop: "Onion", modal: 2680, range: "2,500 – 2,850", trend: "+3.4%", up: true, msp: null },
+          { crop: "Maize", modal: 2310, range: "2,220 – 2,390", trend: "+1.7%", up: true, msp: 2225 },
+          { crop: "Wheat", modal: 2650, range: "2,550 – 2,720", trend: "+1.1%", up: true, msp: 2425 }
+        ]
+      }
+    };
+
+    const SCHEMES_DB = [
+      {
+        id: "pmkisan",
+        name: "PM-KISAN Samman Nidhi",
+        ministry: "Ministry of Agriculture & Farmers Welfare",
+        benefit: "₹6,000 / year (₹2,000 every 4 months via DBT)",
+        requiresOwner: true,
+        maxLand: 999,
+        crops: ["cereals", "horticulture", "oilseeds"],
+        summary: "Direct income support to all landholding farmer families across India to procure seeds, fertilizers, and farm inputs.",
+        docs: [
+          "Aadhaar Card (linked with active mobile number for e-KYC)",
+          "Land Ownership Record (Khatauni / RoR / LPC)",
+          "Aadhaar-seeded Bank Passbook (NPCI DBT enabled)"
+        ],
+        steps: [
+          "Visit nearest CSC (Common Service Centre) or pmkisan.gov.in 'New Farmer Registration'.",
+          "Enter Aadhaar number, State, and upload latest land Khasra/Khata details.",
+          "Complete biometric/OTP e-KYC; funds arrive automatically after Patwari/Block verification."
+        ]
+      },
+      {
+        id: "pmfby",
+        name: "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+        ministry: "Crop Insurance Division • Govt of India",
+        benefit: "Full sum-insured crop loss cover at just 1.5% (Rabi) / 2% (Kharif) premium",
+        requiresOwner: false,
+        maxLand: 999,
+        crops: ["cereals", "horticulture", "oilseeds"],
+        summary: "Protects both landowner and tenant/sharecropper farmers against yield loss from drought, flood, hailstorm, and unseasonal rain.",
+        docs: [
+          "Aadhaar Card & Bank Account Passbook",
+          "Land Record (RoR) OR Registered Rent/Sharecropping Agreement (for Bataidar)",
+          "Sowing Certificate from Patwari / Gram Pradhan"
+        ],
+        steps: [
+          "Apply before seasonal cut-off date via pmfby.gov.in, Bank branch, or CSC.",
+          "Select notified crop & insured area; pay nominal farmer premium share (1.5%–5%).",
+          "In case of localized hail/flood damage, report within 72 hours on Krishi Rakshak App (14447)."
+        ]
+      },
+      {
+        id: "kcc",
+        name: "Kisan Credit Card (KCC) — Modified Interest Subvention",
+        ministry: "NABARD / RBI / Commercial & Rural Banks",
+        benefit: "Collateral-free crop loan up to ₹1.60 Lakh at 4% effective annual interest",
+        requiresOwner: false,
+        maxLand: 999,
+        crops: ["cereals", "horticulture", "oilseeds"],
+        summary: "Flexible revolving credit for seeds, fertilizers, pesticides, and post-harvest expenses with 3% prompt repayment incentive.",
+        docs: [
+          "Filled KCC One-Page Application Form + 2 Passport Photos",
+          "Aadhaar Card & PAN Card",
+          "Landholding papers or Tenant/SHG/JLG cultivation certificate"
+        ],
+        steps: [
+          "Submit 1-page KCC form at your nearest Gramin / Cooperative / Commercial Bank or CSC.",
+          "Bank verifies scale-of-finance limit based on acreage and crop pattern.",
+          "Receive RuPay Kisan Card within 14 days; withdraw as needed and pay interest only on used amount."
+        ]
+      },
+      {
+        id: "shc",
+        name: "Soil Health Card & Micronutrient Subsidy Scheme",
+        ministry: "National Mission for Sustainable Agriculture",
+        benefit: "Free soil testing (12 parameters) + 50% subsidy on Zinc/Boron/Bio-fertilizers",
+        requiresOwner: false,
+        maxLand: 999,
+        crops: ["cereals", "horticulture", "oilseeds"],
+        summary: "Provides plot-specific NPK & micronutrient dosage recommendations to cut excess Urea cost by 15–20% and boost soil fertility.",
+        docs: [
+          "Aadhaar Card & Mobile Number",
+          "Plot / Khasra Number for GPS soil sample tagging"
+        ],
+        steps: [
+          "Contact local Krishi Vigyan Kendra (KVK) or Block Agriculture Coordinator for soil sample collection.",
+          "Receive printed & SMS Soil Health Card with crop-wise fertilizer dosage chart.",
+          "Show card at PACS / authorized agri-input center to claim subsidized micronutrients."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      lang: "en",
+      offlineMode: false,
+      activeTab: "advisor",
+      selectedCrop: "wheat",
+      selectedStage: "vegetative",
+      selectedLeafId: "tomato_blight",
+      remedyTab: "organic",
+      selectedDistrict: "gaya",
+      isRecording: false,
+      recordingTimer: null
+    };
+
+    // =========================================================================
+    // 4. HELPER FUNCTIONS
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const text = document.getElementById("toast-message");
+      text.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => box.classList.add("hidden"), 2800);
+    }
+
+    function applyTranslations() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.getElementById("header-tagline").textContent = dict.tagline;
+      document.getElementById("greeting-title").textContent = dict.greeting;
+      document.getElementById("greeting-sub").textContent = dict.greeting_sub;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    // =========================================================================
+    // 5. MODULE 1: VERNACULAR VOICE & CHAT ADVISOR LOGIC
+    // =========================================================================
+    function renderVoicePresets() {
+      const container = document.getElementById("voice-preset-list");
+      container.innerHTML = VOICE_PRESETS.map((p, idx) => `
+        <button type="button" data-preset-idx="${idx}" class="preset-voice-btn w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/70 transition-all group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-900">${p.langTag}</span>
+            <span class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1 opacity-80 group-hover:opacity-100">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Tap to Ask
+            </span>
+          </div>
+          <p class="text-xs font-semibold text-slate-800 leading-snug">"${p.query}"</p>
+        </button>
+      `).join("");
+      lucide.createIcons();
+
+      document.querySelectorAll(".preset-voice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const preset = VOICE_PRESETS[Number(btn.dataset.presetIdx)];
+          // Sync crop & stage context
+          state.selectedCrop = preset.crop;
+          state.selectedStage = preset.stage;
+          document.getElementById("advisor-crop-select").value = preset.crop;
+          updateStageButtons();
+
+          appendUserMessage(`🎤 "${preset.query}"`, preset.langTag);
+          setTimeout(() => {
+            appendBotMessage(preset.answer, preset.audioDuration);
+          }, 450);
+        });
+      });
+    }
+
+    function updateStageButtons() {
+      document.querySelectorAll(".stage-btn").forEach(btn => {
+        if (btn.dataset.stage === state.selectedStage) {
+          btn.className = "stage-btn active-stage px-3 py-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-left transition-all";
+        } else {
+          btn.className = "stage-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 text-left transition-all";
+        }
+      });
+      const cropLabel = state.selectedCrop.charAt(0).toUpperCase() + state.selectedCrop.slice(1);
+      const stageLabel = state.selectedStage.charAt(0).toUpperCase() + state.selectedStage.slice(1);
+      const modeTag = state.offlineMode ? "Local Cached KB" : "RAG Agronomy Verified";
+      document.getElementById("chat-context-indicator").textContent = `Context: ${cropLabel} • ${stageLabel} Stage • ${modeTag}`;
+    }
+
+    function appendUserMessage(text, badge = "") {
+      const chatBox = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = "flex justify-end";
+      div.innerHTML = `
+        <div class="max-w-[82%] bg-emerald-700 text-white rounded-2xl rounded-tr-xs px-4 py-2.5 shadow-xs">
+          ${badge ? `<span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-800 text-amber-300 px-2 py-0.5 rounded mb-1">${badge} Voice Input</span>` : ""}
+          <p class="text-xs sm:text-sm leading-relaxed">${text}</p>
+        </div>
+      `;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendBotMessage(text, duration = "0:16") {
+      const chatBox = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = "flex items-start gap-2.5";
+      const cropTag = state.selectedCrop.toUpperCase();
+      const stageTag = state.selectedStage.toUpperCase();
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-200">
+          <i data-lucide="sprout" class="w-4 h-4"></i>
+        </div>
+        <div class="max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-3.5 shadow-xs space-y-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${cropTag} • ${stageTag}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${state.offlineMode ? "Edge Cache" : "ICAR Grounded"}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${text}</p>
+          <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button type="button" class="tts-play-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Listen Audio (${duration})</span>
+            </button>
+            <span class="text-[10px] text-slate-400 font-medium">Bhashini Neural TTS</span>
+          </div>
+        </div>
+      `;
+      chatBox.appendChild(div);
+      lucide.createIcons();
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const ttsBtn = div.querySelector(".tts-play-btn");
+      ttsBtn.addEventListener("click", () => {
+        ttsBtn.innerHTML = `<i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-600 animate-pulse"></i><span>Playing Vernacular Audio...</span>`;
+        lucide.createIcons();
+        showToast("Playing simulated vernacular TTS voice guidance");
+        setTimeout(() => {
+          ttsBtn.innerHTML = `<i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-600"></i><span>Listen Audio (${duration})</span>`;
+          lucide.createIcons();
+        }, 2500);
+      });
+    }
+
+    function generateStageAwareReply(userQuery) {
+      const q = userQuery.toLowerCase();
+      const baseStageTip = STAGE_ADVICE_DB[state.selectedCrop][state.selectedStage];
+      let extraTip = "";
+
+      if (q.includes("yellow") || q.includes("पीला") || q.includes("पियर") || q.includes("rust")) {
+        extraTip = " Yellowing often indicates Nitrogen/Zinc deficiency or early fungal rust. Check underside of leaves for powdery spores before applying Urea.";
+      } else if (q.includes("water") || q.includes("irrigat") || q.includes("सिंचाई") || q.includes("पानी")) {
+        extraTip = " Irrigate during early morning or late afternoon to minimize evaporation loss by 18%.";
+      } else if (q.includes("pest") || q.includes("कीट") || q.includes("blight") || q.includes("रोग")) {
+        extraTip = " Use the Edge Leaf Scanner tab to snap a close-up photo for instant disease & dosage diagnosis.";
+      }
+      return `${baseStageTip}${extraTip}`;
+    }
+
+    function initChatWelcome() {
+      const chatBox = document.getElementById("chat-messages");
+      chatBox.innerHTML = "";
+      appendBotMessage(I18N[state.lang].welcome_bot, "0:14");
+    }
+
+    // =========================================================================
+    // 6. MODULE 2: OFFLINE LEAF DISEASE SCANNER LOGIC
+    // =========================================================================
+    function renderSampleLeafCards() {
+      const grid = document.getElementById("sample-leaf-grid");
+      grid.innerHTML = LEAF_SAMPLES.map(s => `
+        <button type="button" data-leaf-id="${s.id}" class="sample-leaf-card text-left p-2.5 rounded-xl border ${s.id === state.selectedLeafId ? "border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500" : "border-slate-200 bg-slate-50 hover:border-emerald-400"} transition-all flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-slate-300">
+            ${s.svg}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${s.title}</div>
+            <div class="text-[10px] font-semibold text-slate-500 truncate">${s.confidence} conf.</div>
+          </div>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".sample-leaf-card").forEach(card => {
+        card.addEventListener("click", () => {
+          state.selectedLeafId = card.dataset.leafId;
+          runLeafInference(null);
+        });
+      });
+    }
+
+    function runLeafInference(uploadedDataUrl) {
+      renderSampleLeafCards();
+      const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+      const visualBox = document.getElementById("scanned-leaf-visual");
+      const scanline = document.getElementById("scanline-overlay");
+
+      scanline.classList.remove("hidden");
+      if (uploadedDataUrl) {
+        visualBox.innerHTML = `<img src="${uploadedDataUrl}" alt="Uploaded Leaf" class="w-full h-full object-cover" />`;
+      } else {
+        visualBox.innerHTML = sample.svg;
+      }
+
+      // Simulate rapid 40ms edge TFLite pass
+      setTimeout(() => {
+        scanline.classList.add("hidden");
+        document.getElementById("inference-latency").textContent = sample.latency;
+        const sevBadge = document.getElementById("scan-severity-badge");
+        sevBadge.textContent = sample.severity;
+        sevBadge.className = `px-3 py-1 rounded-full text-xs font-bold ${sample.sevClass}`;
+
+        document.getElementById("scan-crop-tag").textContent = uploadedDataUrl ? "Custom Field Capture • Edge ROI" : sample.crop;
+        document.getElementById("scan-disease-name").textContent = sample.disease;
+        document.getElementById("scan-vernacular-name").textContent = sample.vernacular;
+        document.getElementById("scan-confidence-text").textContent = sample.confidence;
+        document.getElementById("scan-confidence-bar").style.width = `${sample.confNum}%`;
+        document.getElementById("scan-symptom-desc").textContent = sample.desc;
+
+        renderRemedyContent(sample);
+      }, 650);
+    }
+
+    function renderRemedyContent(sample) {
+      const box = document.getElementById("remedy-content-box");
+      const items = state.remedyTab === "organic" ? sample.organic : sample.chemical;
+      const iconColor = state.remedyTab === "organic" ? "text-emerald-600" : "text-amber-600";
+
+      box.innerHTML = items.map(line => `
+        <div class="flex items-start gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 ${iconColor} shrink-0 mt-0.5"></i>
+          <span>${line}</span>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. MODULE 3: HYPER-LOCAL MANDI & WEATHER INTELLIGENCE
+    // =========================================================================
+    function renderMandiAndWeather() {
+      const data = DISTRICT_DATA[state.selectedDistrict] || DISTRICT_DATA.gaya;
+
+      // Update Spraying Suitability Card
+      const card = document.getElementById("spray-suitability-card");
+      const iconWrap = document.getElementById("spray-icon-wrap");
+      const badge = document.getElementById("spray-badge");
+      const reason = document.getElementById("spray-reason");
+      const heroSpray = document.getElementById("hero-spray-status");
+
+      badge.textContent = data.sprayStatus;
+      reason.textContent = data.sprayReason;
+
+      if (data.sprayColor === "emerald") {
+        card.className = "rounded-xl p-3.5 border border-emerald-200 bg-emerald-50 flex items-center gap-3.5";
+        iconWrap.className = "w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white";
+        heroSpray.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i> ${data.sprayStatus} (6 AM – 11 AM)`;
+      } else if (data.sprayColor === "amber") {
+        card.className = "rounded-xl p-3.5 border border-amber-200 bg-amber-50 flex items-center gap-3.5";
+        iconWrap.className = "w-10 h-10 rounded-full bg-amber-500 text-emerald-950 flex items-center justify-center shrink-0";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-emerald-950";
+        heroSpray.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-amber-300"></i> ${data.sprayStatus} (Morning Only)`;
+      } else {
+        card.className = "rounded-xl p-3.5 border border-rose-200 bg-rose-50 flex items-center gap-3.5";
+        iconWrap.className = "w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white";
+        heroSpray.innerHTML = `<i data-lucide="cloud-rain" class="w-4 h-4 text-rose-300"></i> ${data.sprayStatus} (Rain Alert)`;
+      }
+
+      // Render 5-Day Forecast Cards
+      const forecastGrid = document.getElementById("weather-forecast-grid");
+      forecastGrid.innerHTML = data.forecast.map(f => {
+        const pillClass = f.spray === "Optimal"
+          ? "bg-emerald-100 text-emerald-800"
+          : f.spray === "Moderate"
+          ? "bg-amber-100 text-amber-800"
+          : "bg-rose-100 text-rose-800";
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-slate-800">${f.day}</span>
+              <i data-lucide="${f.icon}" class="w-5 h-5 text-amber-500"></i>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900 mb-1">${f.temp}</div>
+            <div class="text-[11px] text-slate-500 space-y-0.5 mb-2.5">
+              <div>💨 Wind: ${f.wind}</div>
+              <div>💧 Rain Prob: ${f.rain}</div>
+            </div>
+            <span class="text-center py-1 px-2 rounded-lg text-[10px] font-extrabold ${pillClass}">
+              Spray: ${f.spray}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      // Render Mandi Table Rows
+      const tbody = document.getElementById("mandi-table-body");
+      tbody.innerHTML = data.mandi.map(m => {
+        const trendBadge = m.up
+          ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">▲ ${m.trend}</span>`
+          : `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">▼ ${m.trend}</span>`;
+
+        let mspCell = `<span class="text-xs text-slate-400 font-medium">Market Linked (No MSP)</span>`;
+        if (m.msp) {
+          const diff = m.modal - m.msp;
+          mspCell = diff >= 0
+            ? `<span class="text-xs font-bold text-emerald-700">₹${m.msp.toLocaleString()} (+₹${diff} above MSP)</span>`
+            : `<span class="text-xs font-bold text-amber-700">₹${m.msp.toLocaleString()} (₹${Math.abs(diff)} below MSP)</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-3 px-3 font-bold text-slate-900">${m.crop}</td>
+            <td class="py-3 px-3 font-extrabold text-emerald-800 text-sm">₹${m.modal.toLocaleString()}</td>
+            <td class="py-3 px-3 text-slate-600 font-medium">₹${m.range}</td>
+            <td class="py-3 px-3">${trendBadge}</td>
+            <td class="py-3 px-3">${mspCell}</td>
+          </tr>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. MODULE 4: GOVERNMENT SCHEME ELIGIBILITY MATCHER
+    // =========================================================================
+    function renderSchemes() {
+      const land = parseFloat(document.getElementById("scheme-land").value);
+      const crop = document.getElementById("scheme-crop").value;
+      const category = document.getElementById("scheme-category").value;
+      const stateName = document.getElementById("scheme-state").value;
+
+      const grid = document.getElementById("schemes-grid");
+      let eligibleCount = 0;
+
+      grid.innerHTML = SCHEMES_DB.map(sch => {
+        const isEligible = (!sch.requiresOwner || (category === "owner" && land > 0)) && sch.crops.includes(crop);
+        if (isEligible) eligibleCount++;
+
+        const statusBadge = isEligible
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Eligible (${stateName})</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Requires Land Title (RoR)</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border ${isEligible ? "border-emerald-200" : "border-slate-200 opacity-85"} p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">${sch.ministry}</span>
+                ${statusBadge}
+              </div>
+              <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${sch.name}</h4>
+              <div class="mt-2 inline-block px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                💰 ${sch.benefit}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">${sch.summary}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs text-slate-500 font-medium">${sch.docs.length} Documents Needed</span>
+              <button type="button" data-scheme-id="${sch.id}" class="open-checklist-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                <span>View Checklist</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("matched-count-badge").textContent = `${eligibleCount} of ${SCHEMES_DB.length} Schemes Matched`;
+      lucide.createIcons();
+
+      document.querySelectorAll(".open-checklist-btn").forEach(btn => {
+        btn.addEventListener("click", () => openChecklistModal(btn.dataset.schemeId));
+      });
+    }
+
+    function openChecklistModal(schemeId) {
+      const sch = SCHEMES_DB.find(s => s.id === schemeId);
+      if (!sch) return;
+
+      document.getElementById("modal-scheme-title").textContent = sch.name;
+      document.getElementById("modal-scheme-benefit").textContent = sch.benefit;
+
+      const docsList = document.getElementById("modal-docs-list");
+      docsList.innerHTML = sch.docs.map(doc => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/50 cursor-pointer">
+          <input type="checkbox" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-xs sm:text-sm font-medium text-slate-800">${doc}</span>
+        </label>
+      `).join("");
+
+      const stepsList = document.getElementById("modal-steps-list");
+      stepsList.innerHTML = sch.steps.map(step => `<li>${step}</li>`).join("");
+
+      document.getElementById("checklist-modal").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 9. EVENT WIRING & INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Tab Navigation
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.tab;
+          state.activeTab = target;
+
+          document.querySelectorAll(".nav-tab").forEach(t => {
+            t.classList.remove("active-tab", "border-emerald-600", "text-emerald-700", "font-bold");
+            t.classList.add("border-transparent", "text-slate-500", "font-semibold");
+          });
+          tab.classList.add("active-tab", "border-emerald-600", "text-emerald-700", "font-bold");
+          tab.classList.remove("border-transparent", "text-slate-500", "font-semibold");
+
+          document.querySelectorAll(".module-section").forEach(sec => sec.classList.add("hidden"));
+          document.getElementById(`tab-${target}`).classList.remove("hidden");
+        });
+      });
+
+      // Language Switcher
+      document.getElementById("lang-selector").addEventListener("change", (e) => {
+        state.lang = e.target.value;
+        applyTranslations();
+        initChatWelcome();
+        showToast(`Language switched to ${e.target.options[e.target.selectedIndex].text}`);
+      });
+
+      // Offline / Edge Mode Toggle
+      document.getElementById("edge-toggle-btn").addEventListener("click", () => {
+        state.offlineMode = !state.offlineMode;
+        const banner = document.getElementById("offline-banner");
+        const dot = document.getElementById("edge-status-dot");
+        const text = document.getElementById("edge-status-text");
+        const shortText = document.getElementById("edge-status-short");
+
+        if (state.offlineMode) {
+          banner.classList.remove("hidden");
+          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+          text.textContent = "Offline Edge Mode";
+          shortText.textContent = "Offline";
+          showToast("Simulated 0-connectivity Rural Edge Mode enabled");
+        } else {
+          banner.classList.add("hidden");
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+          text.textContent = "Cloud + Edge Sync";
+          shortText.textContent = "Online";
+          showToast("Connected to Cloud RAG & Live Mandi Sync");
+        }
+        updateStageButtons();
+      });
+
+      // Crop & Stage Selectors
+      document.getElementById("advisor-crop-select").addEventListener("change", (e) => {
+        state.selectedCrop = e.target.value;
+        updateStageButtons();
+      });
+
+      document.querySelectorAll(".stage-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedStage = btn.dataset.stage;
+          updateStageButtons();
+          appendBotMessage(`Updated stage to <strong>${state.selectedStage.toUpperCase()}</strong> for <strong>${state.selectedCrop.toUpperCase()}</strong>: ${STAGE_ADVICE_DB[state.selectedCrop][state.selectedStage]}`);
+        });
+      });
+
+      // Chat Submit
+      document.getElementById("chat-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("chat-input");
+        const val = input.value.trim();
+        if (!val) return;
+        appendUserMessage(val);
+        input.value = "";
+        setTimeout(() => {
+          appendBotMessage(generateStageAwareReply(val));
+        }, 400);
+      });
+
+      // Simulated Microphone Voice Recording
+      const micBtn = document.getElementById("mic-record-btn");
+      const recBar = document.getElementById("voice-recording-bar");
+      const stopRecBtn = document.getElementById("stop-recording-btn");
+
+      function finishVoiceCapture() {
+        state.isRecording = false;
+        recBar.classList.add("hidden");
+        const sampleByLang = {
+          en: "How much Urea and irrigation should I give my crop at this stage?",
+          hi: "इस अवस्था में मेरी फसल को कितना यूरिया और सिंचाई देना सही रहेगा?",
+          bh: "अभी फसल के ई अवस्था में कतना यूरिया खाद आ पानी दिहल ठीक रही?",
+          mr: "या अवस्थेत पिकाला किती खत आणि पाणी देणे योग्य राहील?",
+          bn: "এই পর্যায়ে ফসলে কতটা সার ও সেচ দেওয়া উচিত?"
+        };
+        const spoken = sampleByLang[state.lang] || sampleByLang.hi;
+        appendUserMessage(`🎤 "${spoken}"`, state.lang.toUpperCase());
+        setTimeout(() => {
+          appendBotMessage(generateStageAwareReply(spoken), "0:17");
+        }, 450);
+      }
+
+      micBtn.addEventListener("click", () => {
+        if (state.isRecording) {
+          clearTimeout(state.recordingTimer);
+          finishVoiceCapture();
+          return;
+        }
+        state.isRecording = true;
+        recBar.classList.remove("hidden");
+        state.recordingTimer = setTimeout(finishVoiceCapture, 3000);
+      });
+
+      stopRecBtn.addEventListener("click", () => {
+        clearTimeout(state.recordingTimer);
+        finishVoiceCapture();
+      });
+
+      document.getElementById("clear-chat-btn").addEventListener("click", initChatWelcome);
+
+      // Module 2: Leaf Upload & Remedy Tabs
+      document.getElementById("leaf-upload-input").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          runLeafInference(ev.target.result);
+          showToast("Running MobileNetV3 Edge inference on uploaded leaf...");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("remedy-tab-organic").addEventListener("click", () => {
+        state.remedyTab = "organic";
+        document.getElementById("remedy-tab-organic").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-xs flex items-center justify-center gap-1.5 transition-all";
+        document.getElementById("remedy-tab-chemical").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all";
+        const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+        renderRemedyContent(sample);
+      });
+
+      document.getElementById("remedy-tab-chemical").addEventListener("click", () => {
+        state.remedyTab = "chemical";
+        document.getElementById("remedy-tab-chemical").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-amber-800 shadow-xs flex items-center justify-center gap-1.5 transition-all";
+        document.getElementById("remedy-tab-organic").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all";
+        const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+        renderRemedyContent(sample);
+      });
+
+      document.getElementById("ask-advisor-about-scan").addEventListener("click", () => {
+        const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+        document.querySelector('[data-tab="advisor"]').click();
+        appendUserMessage(`Scanned Leaf Diagnosis: ${sample.disease} (${sample.confidence})`);
+        setTimeout(() => {
+          appendBotMessage(`<strong>Treatment Summary for ${sample.disease}:</strong><br/>1) <em>Organic:</em> ${sample.organic[1]}<br/>2) <em>Chemical:</em> ${sample.chemical[0]}`, "0:24");
+        }, 350);
+      });
+
+      // Module 3: District Selector
+      document.getElementById("district-selector").addEventListener("change", (e) => {
+        state.selectedDistrict = e.target.value;
+        renderMandiAndWeather();
+      });
+
+      // Module 4: Scheme Profile Filters
+      ["scheme-state", "scheme-land", "scheme-crop", "scheme-category"].forEach(id => {
+        document.getElementById(id).addEventListener("change", renderSchemes);
+      });
+
+      // Modals (Checklist & Architecture Spec)
+      document.getElementById("close-checklist-modal").addEventListener("click", () => {
+        document.getElementById("checklist-modal").classList.add("hidden");
+      });
+
+      document.getElementById("copy-checklist-btn").addEventListener("click", () => {
+        const title = document.getElementById("modal-scheme-title").textContent;
+        const docs = Array.from(document.querySelectorAll("#modal-docs-list span")).map(s => `- ${s.textContent}`).join("\n");
+        const textToCopy = `${title} Checklist:\n${docs}`;
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Scheme document checklist copied to clipboard!");
+      });
+
+      document.getElementById("arch-modal-btn").addEventListener("click", () => {
+        document.getElementById("arch-modal").classList.remove("hidden");
+      });
+      document.getElementById("close-arch-modal").addEventListener("click", () => {
+        document.getElementById("arch-modal").classList.add("hidden");
+      });
+
+      // Initial Boot Render
+      applyTranslations();
+      renderVoicePresets();
+      updateStageButtons();
+      initChatWelcome();
+      runLeafInference(null);
+      renderMandiAndWeather();
+      renderSchemes();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
