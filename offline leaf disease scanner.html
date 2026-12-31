@@ -1,0 +1,121 @@
+<section id="tab-scanner" class="module-section hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Image Uploader & One-Click Sample Leaf Cards -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="camera" class="w-5 h-5 text-emerald-600"></i>
+              <span data-i18n="scanner_title">Leaf Diagnostics Camera</span>
+            </h3>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+              <i data-lucide="cpu" class="w-3 h-3"></i> TFLite Quantized
+            </span>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <label for="leaf-upload-input" class="block border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-5 text-center cursor-pointer transition-all">
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-800" data-i18n="upload_cta">Upload or Capture Crop Leaf Photo</p>
+            <p class="text-xs text-slate-500 mt-1">Supports JPG, PNG • Runs 100% offline on phone NPU/CPU</p>
+            <input id="leaf-upload-input" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <!-- Instant Demo Sample Cards -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="sample_leaves_label">Or Test Instant Field Samples:</span>
+              <span class="text-[11px] text-emerald-700 font-semibold">1-Click Inference</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5" id="sample-leaf-grid">
+              <!-- Populated via JS with rich SVG leaf illustrations -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Edge Inference Results & Treatment Tabs -->
+      <div class="lg:col-span-7">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm h-full flex flex-col justify-between">
+          <div>
+            <!-- Telemetry Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono">MobileNetV3-Small-INT8</span>
+                <span>•</span>
+                <span id="inference-latency" class="text-emerald-700 font-bold">12MB Model • 42ms latency • Offline Ready</span>
+              </div>
+              <span id="scan-severity-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                Moderate Severity
+              </span>
+            </div>
+
+            <!-- Visual Preview + Classification Metrics -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mb-5">
+              <!-- Leaf Preview Frame with Animated Scanline -->
+              <div class="sm:col-span-5 relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-square flex items-center justify-center">
+                <div id="scanned-leaf-visual" class="w-full h-full flex items-center justify-center">
+                  <!-- SVG or Uploaded Image injected here -->
+                </div>
+                <div id="scanline-overlay" class="hidden absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] scan-bar"></div>
+                <div class="absolute bottom-2 left-2 right-2 bg-black/65 backdrop-blur-xs text-white text-[10px] px-2.5 py-1 rounded-lg flex justify-between">
+                  <span>ROI Bounding Box</span>
+                  <span class="text-emerald-300 font-mono">224x224px</span>
+                </div>
+              </div>
+
+              <!-- Diagnosis Summary -->
+              <div class="sm:col-span-7 space-y-3">
+                <div>
+                  <span id="scan-crop-tag" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tomato (Solanum lycopersicum)</span>
+                  <h3 id="scan-disease-name" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Early Blight (Alternaria solani)</h3>
+                  <p id="scan-vernacular-name" class="text-xs font-semibold text-amber-700 mt-0.5">हिन्दी: अगेती झुलसा रोग (पत्ती पर गोल भूरे धब्बे)</p>
+                </div>
+
+                <!-- Confidence Progress Bar -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-slate-600">Edge Model Confidence</span>
+                    <span id="scan-confidence-text" class="text-emerald-700">94.8%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="scan-confidence-bar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-500" style="width: 94.8%"></div>
+                  </div>
+                </div>
+
+                <p id="scan-symptom-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Concentric dark brown rings ("target-board" spots) on older lower leaves surrounded by yellow halos. Thrives in warm, humid weather.
+                </p>
+              </div>
+            </div>
+
+            <!-- Treatment Protocol Dual Tabs: Organic vs Chemical -->
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <div class="grid grid-cols-2 bg-slate-100 p-1">
+                <button type="button" id="remedy-tab-organic" class="remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-xs flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="leaf" class="w-4 h-4 text-emerald-600"></i>
+                  <span data-i18n="organic_tab">Organic & Bio Remedies</span>
+                </button>
+                <button type="button" id="remedy-tab-chemical" class="remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="flask-conical" class="w-4 h-4 text-amber-600"></i>
+                  <span data-i18n="chemical_tab">Chemical & Dosage Guide</span>
+                </button>
+              </div>
+              <div id="remedy-content-box" class="p-4 bg-white text-xs sm:text-sm text-slate-700 space-y-2.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Action: Send Diagnosis to Vernacular Voice Advisor -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">Need audio instructions in your language?</span>
+            <button id="ask-advisor-about-scan" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all">
+              <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+              <span>Explain Treatment in Voice Advisor</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
