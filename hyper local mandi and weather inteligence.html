@@ -1,0 +1,80 @@
+ <section id="tab-mandi" class="module-section hidden space-y-5">
+      <!-- Top District Selector & Spray Suitability Hero -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <label for="district-selector" class="block text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="select_district">Select District / APMC Market</label>
+            <select id="district-selector" class="mt-0.5 text-base sm:text-lg font-extrabold text-slate-900 bg-transparent border-b-2 border-emerald-500 focus:outline-none cursor-pointer pr-4">
+              <option value="gaya">Gaya / Patna APMC (Bihar)</option>
+              <option value="nashik">Nashik / Lasalgaon APMC (Maharashtra)</option>
+              <option value="jaipur">Jaipur / Muhana Mandi (Rajasthan)</option>
+              <option value="agartala">Agartala / Maharajganj Bazaar (Tripura)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Prominent Spraying Suitability Card -->
+        <div id="spray-suitability-card" class="rounded-xl p-3.5 border border-emerald-200 bg-emerald-50 flex items-center gap-3.5">
+          <div id="spray-icon-wrap" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Spraying Suitability:</span>
+              <span id="spray-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">OPTIMAL</span>
+            </div>
+            <p id="spray-reason" class="text-xs text-slate-700 mt-1 font-medium">Wind 7 km/h • Humidity 54% • No rain expected for 36 hrs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Day Micro-Climate Forecast Strip -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="cloud-sun" class="w-5 h-5 text-amber-500"></i>
+            <span data-i18n="forecast_title">5-Day Hyper-Local Micro-Climate & Spray Window</span>
+          </h3>
+          <span class="text-xs text-slate-500 font-medium">IMD + Agromet Block Grid</span>
+        </div>
+        <div id="weather-forecast-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <!-- 5 day cards rendered via JS -->
+        </div>
+      </div>
+
+      <!-- District Mandi Modal Price Tracker -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="indian-rupee" class="w-5 h-5 text-emerald-600"></i>
+              <span data-i18n="mandi_prices_title">Live APMC Mandi Modal Prices (₹ / Quintal)</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Compared against Govt MSP (2025-26) & 7-day arrival trends</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+            Updated: Today, 09:30 AM IST
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Commodity</th>
+                <th class="py-3 px-3">Modal Price</th>
+                <th class="py-3 px-3">Min – Max Range</th>
+                <th class="py-3 px-3">7-Day Trend</th>
+                <th class="py-3 px-3 rounded-tr-xl">Govt MSP Benchmark</th>
+              </tr>
+            </thead>
+            <tbody id="mandi-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
