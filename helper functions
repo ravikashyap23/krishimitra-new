@@ -1,0 +1,19 @@
+ function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const text = document.getElementById("toast-message");
+      text.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => box.classList.add("hidden"), 2800);
+    }
+
+    function applyTranslations() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.getElementById("header-tagline").textContent = dict.tagline;
+      document.getElementById("greeting-title").textContent = dict.greeting;
+      document.getElementById("greeting-sub").textContent = dict.greeting_sub;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
