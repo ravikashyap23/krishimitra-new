@@ -1,0 +1,69 @@
+function renderSchemes() {
+      const land = parseFloat(document.getElementById("scheme-land").value);
+      const crop = document.getElementById("scheme-crop").value;
+      const category = document.getElementById("scheme-category").value;
+      const stateName = document.getElementById("scheme-state").value;
+
+      const grid = document.getElementById("schemes-grid");
+      let eligibleCount = 0;
+
+      grid.innerHTML = SCHEMES_DB.map(sch => {
+        const isEligible = (!sch.requiresOwner || (category === "owner" && land > 0)) && sch.crops.includes(crop);
+        if (isEligible) eligibleCount++;
+
+        const statusBadge = isEligible
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Eligible (${stateName})</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Requires Land Title (RoR)</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border ${isEligible ? "border-emerald-200" : "border-slate-200 opacity-85"} p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">${sch.ministry}</span>
+                ${statusBadge}
+              </div>
+              <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${sch.name}</h4>
+              <div class="mt-2 inline-block px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                💰 ${sch.benefit}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">${sch.summary}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs text-slate-500 font-medium">${sch.docs.length} Documents Needed</span>
+              <button type="button" data-scheme-id="${sch.id}" class="open-checklist-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                <span>View Checklist</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("matched-count-badge").textContent = `${eligibleCount} of ${SCHEMES_DB.length} Schemes Matched`;
+      lucide.createIcons();
+
+      document.querySelectorAll(".open-checklist-btn").forEach(btn => {
+        btn.addEventListener("click", () => openChecklistModal(btn.dataset.schemeId));
+      });
+    }
+
+    function openChecklistModal(schemeId) {
+      const sch = SCHEMES_DB.find(s => s.id === schemeId);
+      if (!sch) return;
+
+      document.getElementById("modal-scheme-title").textContent = sch.name;
+      document.getElementById("modal-scheme-benefit").textContent = sch.benefit;
+
+      const docsList = document.getElementById("modal-docs-list");
+      docsList.innerHTML = sch.docs.map(doc => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/50 cursor-pointer">
+          <input type="checkbox" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-xs sm:text-sm font-medium text-slate-800">${doc}</span>
+        </label>
+      `).join("");
+
+      const stepsList = document.getElementById("modal-steps-list");
+      stepsList.innerHTML = sch.steps.map(step => `<li>${step}</li>`).join("");
+
+      document.getElementById("checklist-modal").classList.remove("hidden");
+    }
