@@ -1,0 +1,67 @@
+ function renderSampleLeafCards() {
+      const grid = document.getElementById("sample-leaf-grid");
+      grid.innerHTML = LEAF_SAMPLES.map(s => `
+        <button type="button" data-leaf-id="${s.id}" class="sample-leaf-card text-left p-2.5 rounded-xl border ${s.id === state.selectedLeafId ? "border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500" : "border-slate-200 bg-slate-50 hover:border-emerald-400"} transition-all flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-slate-300">
+            ${s.svg}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${s.title}</div>
+            <div class="text-[10px] font-semibold text-slate-500 truncate">${s.confidence} conf.</div>
+          </div>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".sample-leaf-card").forEach(card => {
+        card.addEventListener("click", () => {
+          state.selectedLeafId = card.dataset.leafId;
+          runLeafInference(null);
+        });
+      });
+    }
+
+    function runLeafInference(uploadedDataUrl) {
+      renderSampleLeafCards();
+      const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+      const visualBox = document.getElementById("scanned-leaf-visual");
+      const scanline = document.getElementById("scanline-overlay");
+
+      scanline.classList.remove("hidden");
+      if (uploadedDataUrl) {
+        visualBox.innerHTML = `<img src="${uploadedDataUrl}" alt="Uploaded Leaf" class="w-full h-full object-cover" />`;
+      } else {
+        visualBox.innerHTML = sample.svg;
+      }
+
+      // Simulate rapid 40ms edge TFLite pass
+      setTimeout(() => {
+        scanline.classList.add("hidden");
+        document.getElementById("inference-latency").textContent = sample.latency;
+        const sevBadge = document.getElementById("scan-severity-badge");
+        sevBadge.textContent = sample.severity;
+        sevBadge.className = `px-3 py-1 rounded-full text-xs font-bold ${sample.sevClass}`;
+
+        document.getElementById("scan-crop-tag").textContent = uploadedDataUrl ? "Custom Field Capture • Edge ROI" : sample.crop;
+        document.getElementById("scan-disease-name").textContent = sample.disease;
+        document.getElementById("scan-vernacular-name").textContent = sample.vernacular;
+        document.getElementById("scan-confidence-text").textContent = sample.confidence;
+        document.getElementById("scan-confidence-bar").style.width = `${sample.confNum}%`;
+        document.getElementById("scan-symptom-desc").textContent = sample.desc;
+
+        renderRemedyContent(sample);
+      }, 650);
+    }
+
+    function renderRemedyContent(sample) {
+      const box = document.getElementById("remedy-content-box");
+      const items = state.remedyTab === "organic" ? sample.organic : sample.chemical;
+      const iconColor = state.remedyTab === "organic" ? "text-emerald-600" : "text-amber-600";
+
+      box.innerHTML = items.map(line => `
+        <div class="flex items-start gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 ${iconColor} shrink-0 mt-0.5"></i>
+          <span>${line}</span>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
