@@ -1,0 +1,204 @@
+document.addEventListener("DOMContentLoaded", () => {
+      // Tab Navigation
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.tab;
+          state.activeTab = target;
+
+          document.querySelectorAll(".nav-tab").forEach(t => {
+            t.classList.remove("active-tab", "border-emerald-600", "text-emerald-700", "font-bold");
+            t.classList.add("border-transparent", "text-slate-500", "font-semibold");
+          });
+          tab.classList.add("active-tab", "border-emerald-600", "text-emerald-700", "font-bold");
+          tab.classList.remove("border-transparent", "text-slate-500", "font-semibold");
+
+          document.querySelectorAll(".module-section").forEach(sec => sec.classList.add("hidden"));
+          document.getElementById(`tab-${target}`).classList.remove("hidden");
+        });
+      });
+
+      // Language Switcher
+      document.getElementById("lang-selector").addEventListener("change", (e) => {
+        state.lang = e.target.value;
+        applyTranslations();
+        initChatWelcome();
+        showToast(`Language switched to ${e.target.options[e.target.selectedIndex].text}`);
+      });
+
+      // Offline / Edge Mode Toggle
+      document.getElementById("edge-toggle-btn").addEventListener("click", () => {
+        state.offlineMode = !state.offlineMode;
+        const banner = document.getElementById("offline-banner");
+        const dot = document.getElementById("edge-status-dot");
+        const text = document.getElementById("edge-status-text");
+        const shortText = document.getElementById("edge-status-short");
+
+        if (state.offlineMode) {
+          banner.classList.remove("hidden");
+          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+          text.textContent = "Offline Edge Mode";
+          shortText.textContent = "Offline";
+          showToast("Simulated 0-connectivity Rural Edge Mode enabled");
+        } else {
+          banner.classList.add("hidden");
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+          text.textContent = "Cloud + Edge Sync";
+          shortText.textContent = "Online";
+          showToast("Connected to Cloud RAG & Live Mandi Sync");
+        }
+        updateStageButtons();
+      });
+
+      // Crop & Stage Selectors
+      document.getElementById("advisor-crop-select").addEventListener("change", (e) => {
+        state.selectedCrop = e.target.value;
+        updateStageButtons();
+      });
+
+      document.querySelectorAll(".stage-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedStage = btn.dataset.stage;
+          updateStageButtons();
+          appendBotMessage(`Updated stage to <strong>${state.selectedStage.toUpperCase()}</strong> for <strong>${state.selectedCrop.toUpperCase()}</strong>: ${STAGE_ADVICE_DB[state.selectedCrop][state.selectedStage]}`);
+        });
+      });
+
+      // Chat Submit
+      document.getElementById("chat-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("chat-input");
+        const val = input.value.trim();
+        if (!val) return;
+        appendUserMessage(val);
+        input.value = "";
+        setTimeout(() => {
+          appendBotMessage(generateStageAwareReply(val));
+        }, 400);
+      });
+
+      // Simulated Microphone Voice Recording
+      const micBtn = document.getElementById("mic-record-btn");
+      const recBar = document.getElementById("voice-recording-bar");
+      const stopRecBtn = document.getElementById("stop-recording-btn");
+
+      function finishVoiceCapture() {
+        state.isRecording = false;
+        recBar.classList.add("hidden");
+        const sampleByLang = {
+          en: "How much Urea and irrigation should I give my crop at this stage?",
+          hi: "इस अवस्था में मेरी फसल को कितना यूरिया और सिंचाई देना सही रहेगा?",
+          bh: "अभी फसल के ई अवस्था में कतना यूरिया खाद आ पानी दिहल ठीक रही?",
+          mr: "या अवस्थेत पिकाला किती खत आणि पाणी देणे योग्य राहील?",
+          bn: "এই পর্যায়ে ফসলে কতটা সার ও সেচ দেওয়া উচিত?"
+        };
+        const spoken = sampleByLang[state.lang] || sampleByLang.hi;
+        appendUserMessage(`🎤 "${spoken}"`, state.lang.toUpperCase());
+        setTimeout(() => {
+          appendBotMessage(generateStageAwareReply(spoken), "0:17");
+        }, 450);
+      }
+
+      micBtn.addEventListener("click", () => {
+        if (state.isRecording) {
+          clearTimeout(state.recordingTimer);
+          finishVoiceCapture();
+          return;
+        }
+        state.isRecording = true;
+        recBar.classList.remove("hidden");
+        state.recordingTimer = setTimeout(finishVoiceCapture, 3000);
+      });
+
+      stopRecBtn.addEventListener("click", () => {
+        clearTimeout(state.recordingTimer);
+        finishVoiceCapture();
+      });
+
+      document.getElementById("clear-chat-btn").addEventListener("click", initChatWelcome);
+
+      // Module 2: Leaf Upload & Remedy Tabs
+      document.getElementById("leaf-upload-input").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          runLeafInference(ev.target.result);
+          showToast("Running MobileNetV3 Edge inference on uploaded leaf...");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("remedy-tab-organic").addEventListener("click", () => {
+        state.remedyTab = "organic";
+        document.getElementById("remedy-tab-organic").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-xs flex items-center justify-center gap-1.5 transition-all";
+        document.getElementById("remedy-tab-chemical").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all";
+        const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+        renderRemedyContent(sample);
+      });
+
+      document.getElementById("remedy-tab-chemical").addEventListener("click", () => {
+        state.remedyTab = "chemical";
+        document.getElementById("remedy-tab-chemical").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-amber-800 shadow-xs flex items-center justify-center gap-1.5 transition-all";
+        document.getElementById("remedy-tab-organic").className = "remedy-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition-all";
+        const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+        renderRemedyContent(sample);
+      });
+
+      document.getElementById("ask-advisor-about-scan").addEventListener("click", () => {
+        const sample = LEAF_SAMPLES.find(s => s.id === state.selectedLeafId) || LEAF_SAMPLES[0];
+        document.querySelector('[data-tab="advisor"]').click();
+        appendUserMessage(`Scanned Leaf Diagnosis: ${sample.disease} (${sample.confidence})`);
+        setTimeout(() => {
+          appendBotMessage(`<strong>Treatment Summary for ${sample.disease}:</strong><br/>1) <em>Organic:</em> ${sample.organic[1]}<br/>2) <em>Chemical:</em> ${sample.chemical[0]}`, "0:24");
+        }, 350);
+      });
+
+      // Module 3: District Selector
+      document.getElementById("district-selector").addEventListener("change", (e) => {
+        state.selectedDistrict = e.target.value;
+        renderMandiAndWeather();
+      });
+
+      // Module 4: Scheme Profile Filters
+      ["scheme-state", "scheme-land", "scheme-crop", "scheme-category"].forEach(id => {
+        document.getElementById(id).addEventListener("change", renderSchemes);
+      });
+
+      // Modals (Checklist & Architecture Spec)
+      document.getElementById("close-checklist-modal").addEventListener("click", () => {
+        document.getElementById("checklist-modal").classList.add("hidden");
+      });
+
+      document.getElementById("copy-checklist-btn").addEventListener("click", () => {
+        const title = document.getElementById("modal-scheme-title").textContent;
+        const docs = Array.from(document.querySelectorAll("#modal-docs-list span")).map(s => `- ${s.textContent}`).join("\n");
+        const textToCopy = `${title} Checklist:\n${docs}`;
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Scheme document checklist copied to clipboard!");
+      });
+
+      document.getElementById("arch-modal-btn").addEventListener("click", () => {
+        document.getElementById("arch-modal").classList.remove("hidden");
+      });
+      document.getElementById("close-arch-modal").addEventListener("click", () => {
+        document.getElementById("arch-modal").classList.add("hidden");
+      });
+
+      // Initial Boot Render
+      applyTranslations();
+      renderVoicePresets();
+      updateStageButtons();
+      initChatWelcome();
+      runLeafInference(null);
+      renderMandiAndWeather();
+      renderSchemes();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
