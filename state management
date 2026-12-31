@@ -1,0 +1,12 @@
+let state = {
+      lang: "en",
+      offlineMode: false,
+      activeTab: "advisor",
+      selectedCrop: "wheat",
+      selectedStage: "vegetative",
+      selectedLeafId: "tomato_blight",
+      remedyTab: "organic",
+      selectedDistrict: "gaya",
+      isRecording: false,
+      recordingTimer: null
+    };
