@@ -1,0 +1,57 @@
+<div id="arch-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">KrishiMitra AI — Hybrid Edge-Cloud Architecture</h3>
+            <p class="text-xs text-slate-400">Designed for 2G/Offline Rural Connectivity & Vernacular Accessibility</p>
+          </div>
+        </div>
+        <button id="close-arch-modal" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70">
+            <div class="font-bold text-emerald-900 flex items-center gap-1.5 mb-1">
+              <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+              1. On-Device Edge Layer (Offline-First)
+            </div>
+            <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+              <li><strong>Vision AI:</strong> Quantized MobileNetV3-Small (INT8 TFLite, 12MB) trained on PlantVillage + Indian regional crop datasets (&lt;50ms inference).</li>
+              <li><strong>Local Cache:</strong> IndexedDB / SQLite stores ICAR crop calendars, last-synced Mandi rates, and scheme checklists.</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/70">
+            <div class="font-bold text-amber-950 flex items-center gap-1.5 mb-1">
+              <i data-lucide="cloud" class="w-4 h-4 text-amber-600"></i>
+              2. Cloud Agronomic Pipeline (FastAPI)
+            </div>
+            <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+              <li><strong>Vernacular Speech:</strong> IndicWhisper / Bhashini ASR + Neural TTS for Hindi, Bhojpuri, Marathi, and Bengali.</li>
+              <li><strong>Grounded RAG:</strong> Stage-aware LLM grounded on ICAR Package of Practices, Agmarknet API, and IMD Agromet feeds.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800 overflow-x-auto">
+          [Farmer Voice/Leaf] ──▶ [Edge TFLite Vision / Local Cache] (0 KB Data)<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ (When 2G/4G available)<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼<br/>
+          [FastAPI Gateway] ──▶ [Bhashini ASR/TTS] + [ICAR Vector RAG] + [Agmarknet/IMD Sync]
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill (Replaces any alert()) -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border border-slate-700">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
